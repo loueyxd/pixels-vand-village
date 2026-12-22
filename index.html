@@ -712,6 +712,42 @@
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'space-pixel-farm-v1';
     let db = null, auth = null, user = null, isCloudReady = false;
+    const firebaseConfig = {
+  apiKey: "AIzaSyCvX6kXe7-eCmvzpvb6k4aCoYdFcyjyrqY",
+  authDomain: "pixels-land-village.firebaseapp.com",
+  projectId: "pixels-land-village",
+  storageBucket: "pixels-land-village.firebasestorage.app",
+  messagingSenderId: "609635234776",
+  appId: "1:609635234776:web:5161838eaf8226c34e78ad",
+  measurementId: "G-930HRTDM4K"
+};
+
+async function initFirebase() {
+  const badge = document.getElementById('cloud-status-badge');
+  try {
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+    auth = getAuth(app);
+    await signInAnonymously(auth);
+    user = auth.currentUser;
+    isCloudReady = Boolean(user);
+  } catch (e) {
+    isCloudReady = false;
+  }
+
+  if (isCloudReady) {
+    if (badge) {
+      badge.className = 'bg-emerald-950 border border-emerald-500 rounded-lg px-3 py-1.5 text-center mb-3';
+      badge.innerHTML = '<p class="text-[11px] font-extrabold text-emerald-300">🌐 متصل بالسيرفر السحابي أونلاين (Firebase)</p>';
+    }
+    if (typeof listenOnlineLobbyAndChat === 'function') listenOnlineLobbyAndChat();
+  } else if (badge) {
+    badge.className = 'bg-slate-800 border border-cyan-500 rounded-lg px-3 py-1.5 text-center mb-3';
+    badge.innerHTML = '<p class="text-[11px] font-extrabold text-cyan-200">💾 وضع الحفظ المحلي التلقائي (localStorage) جاهز</p>';
+  }
+  if (typeof renderSavedAccountsList === 'function') renderSavedAccountsList();
+}
+
 
     const LOCAL_KEY = 'space_pixel_farm_accounts_v1';
     const memoryAccounts = {};
