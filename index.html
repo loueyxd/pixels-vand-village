@@ -760,22 +760,6 @@ async function initFirebase() {
       try { localStorage.setItem(LOCAL_KEY, JSON.stringify(memoryAccounts)); } catch (e) {}
     }
 
-    async function initFirebase() {
-      const badge = document.getElementById('cloud-status-badge');
-      try {
-        if (typeof __firebase_config !== 'undefined') {
-          const app = initializeApp(JSON.parse(__firebase_config));
-          db = getFirestore(app);
-          auth = getAuth(app);
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(auth, __initial_auth_token);
-          } else {
-            await signInAnonymously(auth);
-          }
-          user = auth.currentUser;
-          isCloudReady = Boolean(user);
-        }
-      } catch (e) { isCloudReady = false; }
 
       if (isCloudReady) {
         badge.className = 'bg-emerald-950 border border-emerald-500 rounded-lg px-3 py-1.5 text-center mb-3';
