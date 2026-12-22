@@ -2020,5 +2020,188 @@ renderSavedAccountsList();
       }, 1000);
     });
   </script>
+    <!-- مودال إعلان الطاقة (+25 ⚡) -->
+  <div id="energy-ad-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+    <div class="pixel-box w-full max-w-sm p-4 text-center flex flex-col gap-3">
+      <h3 class="text-base font-black text-amber-300">🎬 إعلان شحن الطاقة</h3>
+      <p class="text-xs font-bold text-amber-100">كمّل الإعلان باش تاخذ <span class="text-lime-300">+25 ⚡</span></p>
+      <div id="energy-ad-slot" class="bg-slate-950 border-2 border-amber-400 rounded-lg p-4 text-xs font-black text-cyan-200">
+        جاري عرض الإعلان...
+      </div>
+      <div class="text-sm font-black text-amber-300">الباقي: <span id="energy-ad-timer">10</span> ثانية</div>
+      <button id="energy-ad-claim-btn" disabled onclick="window.claimEnergyAdReward()" class="pixel-btn pixel-btn-green py-2 text-xs">
+        🎁 استلام +25 طاقة
+      </button>
+      <button onclick="window.cancelEnergyAd()" class="pixel-btn pixel-btn-neutral py-1.5 text-xs">إلغاء</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      getFirestore, doc, setDoc, addDoc, collection, query, where,
+      onSnapshot, updateDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const db = window.__pxlDb || getFirestore();
+    const normUser = (u) => (u == null ? '' : String(u)).trim().toLowerCase();
+    const getMe = () => normUser(
+      window.currentUsername ||
+      window.state?.username ||
+      window.playerState?.username ||
+      document.getElementById('hud-name')?.textContent
+    );
+
+    // 1) تنحية الحسابات المحفوظة
+    const savedWrap = document.getElementById('saved-accounts-wrap');
+    const savedList = document.getElementById('saved-accounts-list');
+    if (savedWrap) savedWrap.classList.add('hidden');
+    if (savedList) savedList.innerHTML = '';
+    window.renderSavedAccountsList = () => { if (savedList) savedList.innerHTML = ''; };
+
+    // 2) زر الطاقة بالإعلان (+25 ⚡)
+    let adTimer = null, adLeft = 0;
+    const eatBtn = document.querySelector('button[onclick="window.eatSnack()"]');
+    if (eatBtn) {
+      eatBtn.setAttribute('onclick', 'window.watchEnergyAd()');
+      eatBtn.innerHTML = '<span>🎬</span><span>+25 ⚡</span>';
+    }
+    window.watchEnergyAd = function () {
+      const last = Number(localStorage.getItem('pxl_ad_ts') || 0);
+      if (Date.now() - last < 60000) {
+        alert(`استنى ${Math.ceil((60000 - (Date.now() - last)) / 1000)} ثانية.`);
+        return;
+      }
+      adLeft = 10;
+      document.getElementById('energy-ad-timer').textContent = '10';
+      document.getElementById('energy-ad-claim-btn').disabled = true;
+      document.getElementById('energy-ad-modal').classList.remove('hidden');
+      clearInterval(adTimer);
+      adTimer = setInterval(() => {
+        adLeft -= 1;
+        document.getElementById('energy-ad-timer').textContent = String(Math.max(0, adLeft));
+        if (adLeft <= 0) {
+          clearInterval(adTimer);
+          document.getElementById('energy-ad-claim-btn').disabled = false;
+        }
+      }, 1000);
+    };
+    window.claimEnergyAdReward = function () {
+      if (adLeft > 0) return;
+      localStorage.setItem('pxl_ad_ts', String(Date.now()));
+      const p = window.state || window.playerState || window.currentPlayer;
+      if (p) {
+          p.energy = Math.min(Number(p.maxEnergy || 60), Number(p.energy || 0) + 25);
+        window.renderHud?.();
+        window.updateHUD?.();
+        window.saveGame?.();
+        window.persistLocal?.();
+        window.cloudUpdatePresence?.();
+      }
+      document.getElementById('energy-ad-modal')?.classList.add('hidden');
+    };
+
+    window.cancelEnergyAd = function () {
+      clearInterval(adTimer);
+      document.getElementById('energy-ad-modal')?.classList.add('hidden');
+    };
+
+    // مزامنة الحركة
+    let lastMove = 0;
+    window.remotePlayers = window.remotePlayers || {};
+    window.syncMyPosition = async function (x, y, zone = 'lobby') {
+      const me = getMe();
+      if (!me || Date.now() - lastMove < 200) return;
+      lastMove = Date.now();
+      await setDoc(doc(db, 'online_players', me), {
+        username: me, x: Number(x) || 0, y: Number(y) || 0, zone: String(zone || 'lobby'), updatedAt: Date.now()
+      }, { merge: true });
+    };
+    onSnapshot(collection(db, 'online_players'), (snap) => {
+      const me = getMe(), now = Date.now(), next = {};
+      snap.forEach((d) => {
+        const data = d.data() || {};
+        const u = normUser(data.username || d.id);
+        if (u && u !== me && now - Number(data.updatedAt || 0) < 15000) next[u] = { ...data, username: u };
+      });
+      window.remotePlayers = next;
+    });
+
+    // عزل الرسائل (عام / أصدقاء / خاص)
+    let chatUnsub = null, activeTab = 'global';
+    const dmId = (a, b) => 'dm_' + [normUser(a), normUser(b)].sort().join('__');
+
+    function subChat(tab) {
+      activeTab = tab;
+      ['global', 'friends', 'dm'].forEach((t) => {
+        const el = document.getElementById(`chat-tab-${t}`);
+        if (!el) return;
+        el.classList.toggle('pixel-btn-gold', t === tab);
+        el.classList.toggle('pixel-btn-neutral', t !== tab);
+      });
+      document.getElementById('chat-subbar')?.classList.toggle('hidden', tab === 'global');
+      if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+
+      const me = getMe();
+      const target = normUser(document.getElementById('chat-sub-input')?.value);
+      const box = document.getElementById('chat-messages');
+      if (!box) return;
+
+      let channel = tab;
+      if (tab === 'dm') {
+        if (!me || !target) { box.innerHTML = '<div class="text-slate-400">اكتب اسم الصديق في الأعلى.</div>'; return; }
+        channel = dmId(me, target);
+      }
+      chatUnsub = onSnapshot(query(collection(db, 'chat_messages'), where('channel', '==', channel)), (snap) => {
+        const msgs = [];
+        snap.forEach((d) => msgs.push(d.data()));
+        msgs.sort((a, b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
+        box.innerHTML = msgs.map((m) =>
+          `<div class="px-2 py-1 rounded bg-slate-900 border border-slate-700"><b class="text-amber-300">${String(m.from || '').replace(/</g, '&lt;')}:</b> <span>${String(m.text || '').replace(/</g, '&lt;')}</span></div>`
+        ).join('');
+        box.scrollTop = box.scrollHeight;
+      });
+    }
+    window.switchChatTab = (tab) => subChat(tab);
+
+    window.sendChatMessage = async function () {
+      const input = document.getElementById('chat-input');
+      const text = input?.value.trim();
+      const me = getMe();
+      const target = normUser(document.getElementById('chat-sub-input')?.value);
+      if (!text || !me || (activeTab === 'dm' && !target)) return;
+      const channel = activeTab === 'dm' ? dmId(me, target) : activeTab;
+      await addDoc(collection(db, 'chat_messages'), {
+        channel, from: me, to: activeTab === 'dm' ? target : null, text, createdAt: Date.now()
+      });
+      input.value = '';
+    };
+
+    // الهدايا
+    let giftsUnsub = null;
+    window.sendGiftToPlayer = async function (toUser, itemName, count = 1) {
+      const from = getMe(), to = normUser(toUser);
+      if (!from || !to || !itemName) return;
+      await addDoc(collection(db, 'gifts'), {
+        from, to, itemName: String(itemName), count: Math.max(1, Number(count) || 1), claimed: false, createdAt: Date.now()
+      });
+    };
+    window.claimGiftDoc = async (id) => { if (id) await updateDoc(doc(db, 'gifts', id), { claimed: true }); };
+
+    function subGifts() {
+      const me = getMe();
+      if (!me) return;
+      if (giftsUnsub) { giftsUnsub(); giftsUnsub = null; }
+      giftsUnsub = onSnapshot(
+        query(collection(db, 'gifts'), where('to', '==', me), where('claimed', '==', false)),
+        (snap) => {
+          window.pendingGifts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          window.renderGiftsModal?.(window.pendingGifts);
+        }
+      );
+    }
+
+    setTimeout(() => { subChat('global'); subGifts(); }, 800);
+  </script>
+
 </body>
 </html>
