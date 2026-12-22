@@ -1,0 +1,2730 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pixels Land Villag | مزرعة بيكسل أونلاين</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --pixel-border: #3b2210;
+      --panel-bg: rgba(114, 71, 41, 0.96);
+      --panel-inner: rgba(254, 243, 199, 0.95);
+      --neon-cyan: #f59e0b;
+      --neon-purple: #16a34a;
+      --neon-gold: #facc15;
+      --neon-green: #22c55e;
+      --neon-red: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #2f6f3e;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      color: #3b2210;
+    }
+
+    .pixel-box {
+      background: var(--panel-bg);
+      border: 3px solid var(--pixel-border);
+      box-shadow: 0 6px 0 #261509, inset 0 2px 0 rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      color: #fef3c7;
+    }
+
+    .pixel-card {
+      background: #1e293b;
+      border: 2px solid #d97706;
+      box-shadow: 0 3px 0 #451a03;
+      border-radius: 10px;
+      color: #fef3c7;
+    }
+
+    .pixel-btn {
+      border: 2px solid #261509;
+      box-shadow: 0 3px 0 #261509, inset 0 2px 0 rgba(255, 255, 255, 0.35);
+      border-radius: 8px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.1s ease;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .pixel-btn:hover:not(:disabled) {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    .pixel-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #020617;
+    }
+
+    .pixel-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.5);
+    }
+
+    .pixel-btn-green { background: linear-gradient(180deg, #22c55e, #16a34a); color: #fff; }
+    .pixel-btn-gold { background: linear-gradient(180deg, #facc15, #eab308); color: #1e293b; }
+    .pixel-btn-blue { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; }
+    .pixel-btn-red { background: linear-gradient(180deg, #ef4444, #dc2626); color: #fff; }
+    .pixel-btn-amber { background: linear-gradient(180deg, #f59e0b, #d97706); color: #fff; }
+    .pixel-btn-purple { background: linear-gradient(180deg, #a855f7, #7e22ce); color: #fff; }
+    .pixel-btn-neutral { background: linear-gradient(180deg, #475569, #334155); color: #f8fafc; }
+
+    .tool-active {
+      border-color: #facc15 !important;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.7), 0 3px 0 #020617 !important;
+      transform: translateY(-3px) scale(1.04);
+    }
+
+    .space-login-bg {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(250, 204, 21, 0.28), transparent 45%),
+        radial-gradient(circle at 80% 70%, rgba(34, 197, 94, 0.35), transparent 48%),
+        linear-gradient(180deg, #4ade80 0%, #22c55e 45%, #166534 100%);
+    }
+
+    #world-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .modal-backdrop {
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(4px);
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; border-radius: 6px; }
+    ::-webkit-scrollbar-thumb { background: #38bdf8; border-radius: 6px; }
+
+    .dpad-btn {
+      width: 46px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid #38bdf8;
+      border-radius: 10px;
+      color: #fff;
+      box-shadow: 0 3px 0 #020617;
+    }
+    .dpad-btn:active { background: #38bdf8; color: #0f172a; }
+
+    .gmail-toast {
+      background: #ffffff;
+      color: #111827;
+      border: 3px solid #dc2626;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+      border-radius: 12px;
+    }
+
+    .badge-dot {
+      position: absolute;
+      top: -6px;
+      left: -6px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+      animation: pulseBadge 1.2s infinite;
+    }
+    @keyframes pulseBadge {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+
+    .swatch-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 2px solid #f8fafc;
+      cursor: pointer;
+    }
+    .swatch-btn.active {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #facc15;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== 1. شاشة تسجيل الدخول ==================== -->
+  <div id="login-screen" class="space-login-bg fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div id="login-ambient-bg" class="pointer-events-none fixed inset-0 overflow-hidden opacity-45">
+      <div class="absolute top-10 right-10 w-24 h-24 rounded-full bg-amber-200/35 blur-md animate-pulse"></div>
+      <div class="absolute bottom-14 left-12 w-32 h-32 rounded-full bg-emerald-200/30 blur-lg animate-bounce"></div>
+      <div class="absolute top-1/3 left-1/4 text-4xl opacity-60 animate-pulse">🌻</div>
+      <div class="absolute bottom-1/3 right-1/4 text-3xl opacity-60 animate-bounce">✨</div>
+    </div>
+    <div class="pixel-box w-full max-w-md p-5 sm:p-6 relative z-10 my-auto">
+      <div class="text-center mb-4">
+        <div class="inline-flex items-center justify-center w-24 h-24 rounded-2xl bg-amber-100 border-3 border-[#3b2210] shadow-[0_5px_0_#261509] mb-2 overflow-hidden">
+          <svg viewBox="0 0 32 32" class="w-full h-full" style="image-rendering:pixelated;">
+            <rect width="32" height="32" fill="#86efac"/>
+            <rect y="20" width="32" height="12" fill="#16a34a"/>
+            <rect x="11" y="6" width="10" height="10" fill="#facc15"/>
+            <rect x="13" y="8" width="6" height="6" fill="#78350f"/>
+            <rect x="7" y="9" width="4" height="4" fill="#fde047"/>
+            <rect x="21" y="9" width="4" height="4" fill="#fde047"/>
+            <rect x="14" y="3" width="4" height="3" fill="#fde047"/>
+            <rect x="14" y="16" width="4" height="3" fill="#fde047"/>
+            <rect x="5" y="23" width="5" height="4" fill="#a16207"/>
+            <rect x="22" y="22" width="6" height="5" fill="#0284c7"/>
+          </svg>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black text-amber-200">Pixels Land Villag</h1>
+        <p class="text-xs font-bold text-amber-100 mt-1">100 بذرة • صيد أسماك • 22 معدن • اقتصاد متوازن • 10 NPC</p>
+      </div>
+
+      <!-- اختيار وضع اللعب: الهاتف أو الكمبيوتر -->
+      <div class="mb-3">
+        <div class="text-[11px] font-black text-amber-200 mb-1 text-center">اختر وضع اللعب المناسب لجهازك:</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="device-mode-mobile" onclick="window.setDeviceMode('mobile')" class="pixel-btn pixel-btn-neutral py-1.5 text-xs">📱 مود الهاتف</button>
+          <button type="button" id="device-mode-desktop" onclick="window.setDeviceMode('desktop')" class="pixel-btn pixel-btn-gold py-1.5 text-xs">🖥️ مود الكمبيوتر</button>
+        </div>
+      </div>
+
+      <div id="cloud-status-badge" class="bg-slate-800 border border-cyan-500 rounded-lg px-3 py-1.5 text-center mb-3">
+        <p class="text-[11px] font-extrabold text-cyan-200">⏳ جاري الاتصال بالسيرفر السحابي...</p>
+      </div>
+
+      <div class="flex gap-2 mb-3">
+        <button id="auth-tab-login" onclick="window.switchAuthTab('login')" class="pixel-btn pixel-btn-gold flex-1 py-2 text-xs">تسجيل الدخول</button>
+        <button id="auth-tab-register" onclick="window.switchAuthTab('register')" class="pixel-btn pixel-btn-neutral flex-1 py-2 text-xs">حساب جديد</button>
+      </div>
+
+      <!-- Login Form -->
+      <div id="auth-login-form" class="flex flex-col gap-2.5">
+        <div id="login-error-msg" class="hidden bg-red-950/90 border border-red-400 text-red-200 text-xs font-extrabold rounded-lg px-3 py-2 text-center"></div>
+        <div>
+          <label class="block text-xs font-black mb-1 text-amber-200">اسم المستخدم (Username):</label>
+          <input id="login-username" type="text" autocomplete="username" placeholder="مثال: ahmed_99" class="w-full px-3 py-2 rounded-lg bg-slate-950 text-amber-100 font-bold text-sm border-2 border-amber-500/80 focus:outline-none focus:border-amber-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-black mb-1 text-amber-200">كلمة المرور:</label>
+          <input id="login-password" type="password" autocomplete="current-password" placeholder="••••••••" class="w-full px-3 py-2 rounded-lg bg-slate-950 text-amber-100 font-bold text-sm border-2 border-amber-500/80 focus:outline-none focus:border-amber-300" />
+        </div>
+        <button onclick="window.initiateLogin()" class="pixel-btn pixel-btn-green w-full py-2.5 text-sm">🔐 دخول (مع تحقق Gmail 2FA)</button>
+        <div id="saved-accounts-wrap" class="mt-1 hidden">
+          <div class="text-[11px] font-black text-amber-200 mb-1">حسابات محفوظة:</div>
+          <div id="saved-accounts-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Register Form -->
+      <div id="auth-register-form" class="hidden flex-col gap-2.5">
+        <div>
+          <label class="block text-xs font-black mb-1 text-amber-200">اسم المستخدم الفريد:</label>
+          <input id="reg-username" type="text" maxlength="16" pattern="[a-zA-Z0-9_]{3,16}" autocomplete="username" placeholder="حروف إنجليزية وأرقام فقط (3-16)" class="w-full px-3 py-2 rounded-lg bg-slate-950 text-amber-100 font-bold text-sm border-2 border-amber-500/80 focus:outline-none focus:border-amber-300" />
+          <div id="reg-username-status" class="text-[11px] font-black mt-0.5"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-black mb-1 text-amber-200">البريد الإلكتروني (Gmail 2FA):</label>
+          <input id="reg-email" type="email" autocomplete="email" placeholder="name@gmail.com" class="w-full px-3 py-2 rounded-lg bg-slate-950 text-amber-100 font-bold text-sm border-2 border-amber-500/80 focus:outline-none focus:border-amber-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-black mb-1 text-amber-200">كلمة المرور:</label>
+          <input id="reg-password" type="password" minlength="6" autocomplete="new-password" placeholder="6 أحرف على الأقل" class="w-full px-3 py-2 rounded-lg bg-slate-950 text-amber-100 font-bold text-sm border-2 border-amber-500/80 focus:outline-none focus:border-amber-300" />
+        </div>
+        <button onclick="window.initiateRegister()" class="pixel-btn pixel-btn-gold w-full py-2.5 text-sm">📩 إرسال كود التحقق وإنشاء الحساب</button>
+      </div>
+
+      <!-- 2FA Form -->
+      <div id="auth-2fa-form" class="hidden flex-col gap-3">
+        <div class="bg-emerald-950 border-2 border-emerald-400 rounded-lg p-3 text-center">
+          <div class="text-2xl mb-1">📧</div>
+          <p class="text-xs font-black text-emerald-200">تم إرسال كود التحقق (6 أرقام) إلى:</p>
+          <p id="twofa-email-label" class="text-xs font-extrabold text-emerald-300 mt-0.5"></p>
+        </div>
+        <input id="twofa-code-input" type="text" inputmode="numeric" maxlength="6" placeholder="123456" class="w-full px-3 py-2.5 rounded-lg bg-slate-950 text-amber-200 font-black text-xl text-center tracking-[0.4em] border-2 border-amber-400" />
+        <button onclick="window.verify2FA()" class="pixel-btn pixel-btn-green w-full py-2.5 text-sm">✅ تأكيد والدخول للفضاء</button>
+        <div class="flex gap-2">
+          <button onclick="window.resend2FACode()" class="pixel-btn pixel-btn-blue flex-1 py-1.5 text-xs">إعادة إرسال</button>
+          <button onclick="window.cancel2FA()" class="pixel-btn pixel-btn-neutral flex-1 py-1.5 text-xs">رجوع</button>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-center font-extrabold text-amber-100/90 mt-3">
+        جميع العملات (GOLD / PXL / $) وهمية 100% للترفيه فقط ولا تمثل مالاً حقيقياً.
+      </p>
+      <p class="text-xs text-center font-black text-amber-300 mt-1.5 tracking-wide">
+        pixel land villag من صنع loueyxd اصدار 1.0
+      </p>
+    </div>
+  </div>
+
+  <!-- Built-in Gmail Notification -->
+  <div id="gmail-sim-toast" class="hidden gmail-toast fixed top-4 left-1/2 -translate-x-1/2 z-[140] w-[92%] max-w-md p-3">
+    <div class="flex items-start gap-3">
+      <div class="w-10 h-10 rounded-lg bg-red-600 text-white flex items-center justify-center font-black text-xl shrink-0">M</div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-red-700">Gmail (التحقق المدمج 2FA)</span>
+          <button type="button" onclick="document.getElementById('gmail-sim-toast').classList.add('hidden')" class="text-xs font-black text-slate-600 hover:text-slate-900">✖</button>
+        </div>
+        <div class="text-[11px] font-bold text-slate-600 mt-0.5 truncate">إلى: <span id="gmail-sim-to" class="text-slate-900 font-black"></span></div>
+        <div class="text-xs font-bold text-slate-800 mt-1">
+          رمز التحقق الخاص بك هو: <span id="gmail-sim-code" class="font-black text-red-600 tracking-widest bg-red-50 px-2 py-0.5 rounded border border-red-200"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inventory Modal -->
+  <div id="inventory-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+      <div class="pixel-box w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between px-4 py-3 border-b border-amber-500/50 bg-slate-900">
+          <h2 class="text-xl font-black text-amber-300">🎒 حقيبة البيع والموارد (نباتات • معادن • أدوات)</h2>
+          <button onclick="window.closeModal('inventory-modal')" class="pixel-btn pixel-btn-red px-3 py-1.5 text-sm">✖</button>
+        </div>
+        <div id="inventory-content" class="p-4 overflow-y-auto flex flex-col gap-4 text-sm"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. الشريط العلوي (HUD) بأسلوب Sunflower Land ==================== -->
+  <!-- ==================== 2. واجهة عائمة خفيفة بأسلوب Pixels (بدون شريط علوي كبير) ==================== -->
+  <header id="game-hud" class="hidden fixed top-2 left-2 right-2 z-30 flex items-start justify-between pointer-events-none">
+    
+    <!-- أعلى اليسار: أزرار سريعة صغيرة وشفافة -->
+    <div class="flex flex-col items-start gap-1.5 pointer-events-auto">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button onclick="window.switchZone('farm')" id="btn-zone-farm" class="pixel-btn pixel-btn-gold px-2.5 py-1 text-[11px]">🌻 مزرعتي</button>
+        <button onclick="window.switchZone('lobby')" id="btn-zone-lobby" class="pixel-btn pixel-btn-neutral px-2.5 py-1 text-[11px]">🏘️ القرية</button>
+        <button onclick="window.openModal('playtime-modal')" class="pixel-btn pixel-btn-green px-2 py-1 text-[11px] relative">
+          ⏱️<span id="hud-playtime" class="mr-0.5">00:00</span>
+          <span id="playtime-badge" class="hidden badge-dot">!</span>
+        </button>
+      </div>
+      <div class="flex items-center gap-1 flex-wrap">
+        <button onclick="window.openModal('inventory-modal')" class="pixel-btn pixel-btn-neutral w-8 h-8 text-xs flex items-center justify-center" title="الحقيبة">🎒</button>
+        <button onclick="window.openModal('quests-modal')" class="pixel-btn pixel-btn-amber w-8 h-8 text-xs flex items-center justify-center relative" title="المهام">
+          📜<span id="quest-badge" class="hidden badge-dot">!</span>
+        </button>
+        <button onclick="window.openModal('wallet-modal')" class="pixel-btn pixel-btn-blue w-8 h-8 text-xs flex items-center justify-center relative" title="المحفظة">
+          👛<span id="weekly-badge" class="hidden badge-dot">!</span>
+        </button>
+        <button onclick="window.openModal('notifications-modal')" class="pixel-btn pixel-btn-neutral w-8 h-8 text-xs flex items-center justify-center relative" title="الإشعارات">
+          🔔<span id="notif-badge" class="hidden badge-dot">0</span>
+        </button>
+        <button onclick="window.toggleChat()" class="pixel-btn pixel-btn-green w-8 h-8 text-xs flex items-center justify-center" title="الشات">💬</button>
+        <button onclick="window.openModal('teams-modal')" class="pixel-btn pixel-btn-purple w-8 h-8 text-xs flex items-center justify-center" title="الفرق">🛡️</button>
+        <button onclick="window.openModal('gift-modal')" class="pixel-btn pixel-btn-gold w-8 h-8 text-xs flex items-center justify-center" title="هدية">🎀</button>
+        <button onclick="window.toggleMusic()" class="pixel-btn pixel-btn-neutral w-8 h-8 text-xs flex items-center justify-center" title="موسيقى">🎵</button>
+        <button onclick="window.logout()" class="pixel-btn pixel-btn-red w-8 h-8 text-xs flex items-center justify-center" title="خروج">🚪</button>
+      </div>
+    </div>
+
+    <!-- أعلى اليمين: اللاعب + الطاقة + العملات بشكل مدمج مثل Pixels -->
+    <div class="flex flex-col items-end gap-1.5 pointer-events-auto">
+      <div class="flex items-center gap-2 bg-black/55 backdrop-blur-sm border-2 border-[#3b2210] rounded-xl px-2 py-1 text-white">
+        <div class="text-left">
+          <div class="flex items-center gap-1 justify-end">
+            <span id="hud-name" class="font-black text-xs text-amber-200 leading-none">لاعب</span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-400 text-[#3b2210] text-[9px] font-black leading-none" id="hud-level">Lv 1</span>
+            <span id="hud-team-tag" class="hidden px-1 py-0.5 rounded bg-emerald-500 text-white text-[9px] font-black leading-none"></span>
+          </div>
+          <div class="mt-1 w-24 h-1.5 bg-slate-900 rounded-full overflow-hidden">
+            <div id="hud-xp-bar" class="h-full bg-gradient-to-l from-amber-300 to-lime-400" style="width: 5%;"></div>
+          </div>
+          <div class="text-[9px] font-bold text-amber-100 flex justify-between gap-2 mt-0.5">
+            <span id="hud-energy-text" class="text-lime-300">⚡60/60</span>
+            <span id="hud-xp-text">0/150</span>
+          </div>
+        </div>
+        <button onclick="window.openModal('customizer-modal')" class="w-9 h-9 rounded-lg bg-amber-100 flex items-center justify-center border-2 border-[#261509] shrink-0 overflow-hidden" title="تعديل الشخصية">
+          <canvas id="hud-avatar-canvas" width="44" height="44"></canvas>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1">
+        <button onclick="window.openModal('wallet-modal')" class="bg-black/55 backdrop-blur-sm border border-amber-400/70 rounded-lg px-2 py-0.5 text-[11px] font-black text-amber-300 flex items-center gap-1">
+          <span>🪙</span><span id="hud-gold">150</span>
+        </button>
+        <button onclick="window.openModal('wallet-modal')" class="bg-black/55 backdrop-blur-sm border border-sky-400/70 rounded-lg px-2 py-0.5 text-[11px] font-black text-sky-300 flex items-center gap-1">
+          <span>💎</span><span id="hud-pxl">5</span>
+        </button>
+        <button onclick="window.openModal('wallet-modal')" class="bg-black/55 backdrop-blur-sm border border-emerald-400/70 rounded-lg px-2 py-0.5 text-[11px] font-black text-emerald-300 flex items-center gap-1">
+          <span>💵</span><span id="hud-usd">0.00$</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <!-- ==================== 3. عالم اللعبة 2D Top-Down ==================== -->
+  <main id="game-world" class="hidden fixed inset-0 overflow-hidden bg-[#2f6f3e]">
+    <canvas id="world-canvas"></canvas>
+
+    <!-- Chat Panel -->
+    <div id="chat-panel" class="hidden pixel-box fixed bottom-28 left-3 z-40 w-[92vw] max-w-sm h-72 flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-2.5 py-1.5 bg-slate-800 border-b border-cyan-500/40">
+        <div class="flex gap-1">
+          <button onclick="window.switchChatTab('global')" id="chat-tab-global" class="pixel-btn pixel-btn-gold px-2 py-0.5 text-[10px]">🌍 عام</button>
+          <button onclick="window.switchChatTab('friends')" id="chat-tab-friends" class="pixel-btn pixel-btn-neutral px-2 py-0.5 text-[10px]">👥 أصدقاء</button>
+          <button onclick="window.switchChatTab('dm')" id="chat-tab-dm" class="pixel-btn pixel-btn-neutral px-2 py-0.5 text-[10px]">📩 خاص</button>
+        </div>
+        <button onclick="window.toggleChat()" class="text-xs font-black text-white">✖</button>
+      </div>
+      <div id="chat-subbar" class="hidden px-2 py-1 bg-slate-900 border-b border-slate-700 flex items-center gap-1.5">
+        <input id="chat-sub-input" type="text" placeholder="اسم المستخدم..." class="flex-1 px-2 py-0.5 rounded bg-slate-800 text-white text-[11px] font-bold border border-slate-600" />
+        <button id="chat-sub-btn" onclick="window.handleChatSubAction()" class="pixel-btn pixel-btn-green px-2 py-0.5 text-[10px]">إضافة</button>
+      </div>
+      <div id="chat-messages" class="flex-1 p-2 overflow-y-auto flex flex-col gap-1.5 text-[11px] bg-slate-950/90"></div>
+      <div class="p-1.5 bg-slate-800 border-t border-slate-700 flex gap-1.5">
+        <input id="chat-input" type="text" placeholder="اكتب رسالتك..." onkeypress="if(event.key==='Enter') window.sendChatMessage()" class="flex-1 px-2.5 py-1 rounded bg-slate-900 text-white text-xs font-bold border border-cyan-500/50" />
+        <button onclick="window.sendChatMessage()" class="pixel-btn pixel-btn-green px-3 py-1 text-xs">إرسال</button>
+      </div>
+    </div>
+
+    <!-- Mobile D-Pad -->
+    <div id="mobile-dpad" class="sm:hidden fixed bottom-24 right-3 z-20 grid grid-cols-3 gap-1 w-[144px] opacity-90">
+      <div></div><button type="button" class="dpad-btn" data-dir="up">⬆️</button><div></div>
+      <button type="button" class="dpad-btn" data-dir="right">➡️</button>
+      <button type="button" class="dpad-btn" data-dir="down">⬇️</button>
+      <button type="button" class="dpad-btn" data-dir="left">⬅️</button>
+    </div>
+
+    <!-- Quick Space Snack -->
+    <button onclick="window.eatSnack()" class="fixed bottom-24 left-3 z-20 pixel-btn pixel-btn-blue px-3 py-2 text-xs flex items-center gap-1">
+      <span>🧪</span><span>+25 ⚡</span>
+    </button>
+  </main>
+
+  <!-- ==================== 4. شريط الأدوات السفلي مع المتانة (Durability) ==================== -->
+  <nav id="game-toolbar" class="hidden fixed bottom-2.5 left-1/2 -translate-x-1/2 z-30 px-2 pointer-events-none w-fit max-w-[96vw]">
+    <div class="bg-black/55 backdrop-blur-sm border-2 border-[#3b2210] rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 overflow-x-auto pointer-events-auto justify-center shadow-[0_4px_0_rgba(38,21,9,0.75)]">
+      
+      <button data-tool="hoe" onclick="window.selectTool('hoe')" class="tool-btn pixel-btn pixel-btn-neutral px-2.5 py-1 text-[11px] flex items-center gap-1.5 shrink-0 tool-active">
+        <span class="text-lg leading-none">⛏️</span>
+        <div class="text-right leading-tight">
+          <div class="font-black">مجرفة</div>
+          <div id="dur-hoe" class="text-[9px] font-black text-emerald-300">20/20</div>
+        </div>
+      </button>
+
+      <button data-tool="water" onclick="window.selectTool('water')" class="tool-btn pixel-btn pixel-btn-neutral px-2.5 py-1 text-[11px] flex items-center gap-1.5 shrink-0">
+        <span class="text-lg leading-none">💧</span>
+        <div class="text-right leading-tight">
+          <div class="font-black">مرش ماء</div>
+          <div id="dur-water" class="text-[9px] font-black text-emerald-300">25/25</div>
+        </div>
+      </button>
+
+      <button data-tool="pickaxe" onclick="window.selectTool('pickaxe')" class="tool-btn pixel-btn pixel-btn-neutral px-2.5 py-1 text-[11px] flex items-center gap-1.5 shrink-0">
+        <span class="text-lg leading-none">🪓</span>
+        <div class="text-right leading-tight">
+          <div class="font-black">معول</div>
+          <div id="dur-pickaxe" class="text-[9px] font-black text-emerald-300">18/18</div>
+        </div>
+      </button>
+
+      <button data-tool="rod" onclick="window.selectTool('rod')" class="tool-btn pixel-btn pixel-btn-neutral px-2.5 py-1 text-[11px] flex items-center gap-1.5 shrink-0">
+        <span class="text-lg leading-none">🎣</span>
+        <div class="text-right leading-tight">
+          <div class="font-black">سنارة</div>
+          <div id="dur-rod" class="text-[9px] font-black text-red-400">0/15</div>
+        </div>
+      </button>
+
+      <button data-tool="harvest" onclick="window.selectTool('harvest')" class="tool-btn pixel-btn pixel-btn-neutral px-2.5 py-1 text-[11px] flex items-center gap-1.5 shrink-0">
+        <span class="text-lg leading-none">🧺</span>
+        <div class="text-right leading-tight">
+          <div class="font-black">حصاد</div>
+          <div class="text-[9px] font-black text-cyan-300">∞</div>
+        </div>
+      </button>
+
+      <div class="w-[1px] h-7 bg-amber-300/30 mx-0.5 shrink-0"></div>
+
+      <button data-tool="seed_active" onclick="window.selectTool('seed_active')" class="tool-btn pixel-btn pixel-btn-neutral px-2.5 py-1 text-[11px] flex items-center gap-1.5 shrink-0 relative">
+        <span id="toolbar-seed-emoji" class="text-lg leading-none">🌾</span>
+        <div class="text-right leading-tight max-w-[82px]">
+          <div id="toolbar-seed-name" class="font-black truncate">قمح #1</div>
+          <div class="text-[9px] font-black text-amber-300">×<span id="toolbar-seed-count">0</span></div>
+        </div>
+      </button>
+
+      <button onclick="window.switchZone('lobby')" class="pixel-btn pixel-btn-gold px-3 py-1.5 text-xs flex items-center gap-1 shrink-0">
+        <span class="text-lg leading-none">🏪</span>
+        <span class="font-black">اللوبي</span>
+      </button>
+
+      <button id="btn-move-mode" onclick="window.toggleMoveMode()" class="pixel-btn pixel-btn-blue px-3 py-1.5 text-xs flex items-center gap-1 shrink-0">
+        <span class="text-lg leading-none">✥</span>
+        <span class="font-black">نقل</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== 5. صندوق حوار الشخصيات (RPG Dialogue) ==================== -->
+  <div id="dialogue-modal" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-xl">
+    <div class="pixel-box p-4 flex flex-col gap-3">
+      <div class="flex items-start gap-3">
+        <canvas id="dlg-avatar-canvas" width="56" height="56" class="rounded-xl bg-indigo-950 border-2 border-cyan-400 shrink-0"></canvas>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span id="dlg-name" class="text-base font-black text-cyan-300"></span>
+              <span id="dlg-role" class="text-[10px] font-extrabold text-slate-900 bg-amber-300 px-2 py-0.5 rounded-full mr-1"></span>
+            </div>
+            <span id="dlg-step" class="text-[11px] font-black text-slate-400"></span>
+          </div>
+          <p id="dlg-text" class="text-sm font-bold text-slate-100 mt-1.5 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-700">
+        <button id="dlg-action-btn" class="hidden pixel-btn pixel-btn-green px-3 py-1.5 text-xs"></button>
+        <div class="flex items-center gap-2 mr-auto">
+          <button onclick="window.closeDialogue()" class="pixel-btn pixel-btn-neutral px-3 py-1.5 text-xs">إغلاق</button>
+          <button id="dlg-next-btn" onclick="window.nextDialogueLine()" class="pixel-btn pixel-btn-gold px-4 py-1.5 text-xs">التالي ◀</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. نافذة بائع البذور (تُفتح من سارة في اللوبي فقط) ==================== -->
+  <div id="seed-vendor-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+    <div class="pixel-box w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-cyan-500/40 bg-slate-800">
+        <h2 class="text-lg font-black text-cyan-300">🌱 مشتل سارة الفضائي (100 بذرة)</h2>
+        <button onclick="window.closeModal('seed-vendor-modal')" class="pixel-btn pixel-btn-red px-2.5 py-1 text-xs">✖</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 px-3 py-2 bg-slate-900 border-b border-slate-700">
+        <button onclick="window.setShopTier('all')" class="tier-btn pixel-btn pixel-btn-gold px-2 py-0.5 text-[10px]" data-tier="all">الكل (100)</button>
+        <button onclick="window.setShopTier('common')" class="tier-btn pixel-btn pixel-btn-neutral px-2 py-0.5 text-[10px]" data-tier="common">عادي</button>
+        <button onclick="window.setShopTier('rare')" class="tier-btn pixel-btn pixel-btn-neutral px-2 py-0.5 text-[10px]" data-tier="rare">نادر</button>
+        <button onclick="window.setShopTier('epic')" class="tier-btn pixel-btn pixel-btn-neutral px-2 py-0.5 text-[10px]" data-tier="epic">ملحمي</button>
+        <button onclick="window.setShopTier('legendary')" class="tier-btn pixel-btn pixel-btn-neutral px-2 py-0.5 text-[10px]" data-tier="legendary">أسطوري غالي</button>
+        <input id="shop-search" type="text" placeholder="ابحث..." oninput="window.renderSeedVendor()" class="mr-auto px-2 py-0.5 rounded border border-cyan-500 text-[11px] font-bold bg-slate-800 text-white w-36" />
+      </div>
+      <div id="seed-vendor-content" class="p-3 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 7. نافذة بائع الأدوات القابلة للكسر (فارس) ==================== -->
+  <div id="tools-vendor-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+    <div class="pixel-box w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-cyan-500/40 bg-slate-800">
+        <h2 class="text-lg font-black text-amber-300">🛠️ ورشة فارس للأدوات القابلة للكسر</h2>
+        <button onclick="window.closeModal('tools-vendor-modal')" class="pixel-btn pixel-btn-red px-2.5 py-1 text-xs">✖</button>
+      </div>
+      <div id="tools-vendor-content" class="p-4 overflow-y-auto flex flex-col gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 8. نافذة أفران صهر وطهي المعادن (سامي) ==================== -->
+  <div id="furnace-vendor-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+    <div class="pixel-box w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-cyan-500/40 bg-slate-800">
+        <h2 class="text-lg font-black text-orange-300">🔥 معمل سامي لأفران صهر المعادن</h2>
+        <button onclick="window.closeModal('furnace-vendor-modal')" class="pixel-btn pixel-btn-red px-2.5 py-1 text-xs">✖</button>
+      </div>
+      <div id="furnace-vendor-content" class="p-4 overflow-y-auto flex flex-col gap-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 9. نافذة بائع الأراضي والأشجار والمعادن (طارق) ==================== -->
+  <div id="land-vendor-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+    <div class="pixel-box w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-cyan-500/40 bg-slate-800">
+        <h2 class="text-lg font-black text-emerald-300">🏗️ مكتب طارق للأراضي والأشجار والمعادن</h2>
+        <button onclick="window.closeModal('land-vendor-modal')" class="pixel-btn pixel-btn-red px-2.5 py-1 text-xs">✖</button>
+      </div>
+      <div id="land-vendor-content" class="p-4 overflow-y-auto flex flex-col gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 10. نافذة مهندس ترقية المزرعة (راشد) ==================== -->
+  <div id="upgrade-vendor-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+    <div class="pixel-box w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-cyan-500/40 bg-slate-800">
+        <h2 class="text-lg font-black text-purple-300">🚀 محطة راشد لترقية المزرعة</h2>
+        <button onclick="window.closeModal('upgrade-vendor-modal')" class="pixel-btn pixel-btn-red px-2.5 py-1 text-xs">✖</button>
+      </div>
+      <div id="upgrade-vendor-content" class="p-4 overflow-y-auto flex flex-col gap-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 11. المخزون (مع بيع المحاصيل والمعادن) ==================== -->
+  <div id="inventory-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+    <div class="pixel-box w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-cyan-500/40 bg-slate-800">
+        <h2 class="text-lg font-black text-emerald-300">🎒 حقيبة الفضاء (المحاصيل والـ 22 معدن)</h2>
+        <button onclick="window.closeModal('inventory-modal')" class="pixel-btn pixel-btn-red px-2.5 py-1 text-xs">✖</button>
+      </div>
+      <div id="inventory-content" class="p-4 overflow-y-auto flex flex-col gap-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 12. المهام ==================== -->
+  <div id="quests-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+    <div class="pixel-box w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-cyan-500/40 bg-slate-800">
+        <h2 class="text-lg font-black text-amber-300">📜 مهام المحطة الفضائية</h2>
+        <button onclick="window.closeModal('quests-modal')" class="pixel-btn pixel-btn-red px-2.5 py-1 text-xs">✖</button>
+      </div>
+      <div id="quests-content" class="p-4 overflow-y-auto flex flex-col gap-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 13. جوائز وقت اللعب (د. نوفا) ==================== -->
+  <div id="playtime-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+    <div class="pixel-box w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-cyan-500/40 bg-slate-800">
+        <h2 class="text-lg font-black text-purple-300">⏱️ جوائز وقت اللعب (د. نوفا)</h2>
+        <button onclick="window.closeModal('playtime-modal')" class="pixel-btn pixel-btn-red px-2.5 py-1 text-xs">✖</button>
+      </div>
+      <div id="playtime-content" class="p-4 overflow-y-auto flex flex-col gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 14. الإشعارات ==================== -->
+  <div id="notifications-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+    <div class="pixel-box w-full max-w-md max-h-[80vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-cyan-500/40 bg-slate-800">
+        <h2 class="text-lg font-black text-cyan-300">🔔 مركز الإشعارات</h2>
+        <button onclick="window.closeModal('notifications-modal')" class="pixel-btn pixel-btn-red px-2.5 py-1 text-xs">✖</button>
+      </div>
+      <div id="notifications-content" class="p-3 overflow-y-auto flex flex-col gap-2 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 15. المحفظة الوهمية + تحويل الدولار الصعب ($) + الهدية الأسبوعية ==================== -->
+  <div id="wallet-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+    <div class="pixel-box w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-cyan-500/40 bg-slate-800">
+        <h2 class="text-lg font-black text-sky-300">👛 المحفظة الوهمية والدولار الصعب ($)</h2>
+        <button onclick="window.closeModal('wallet-modal')" class="pixel-btn pixel-btn-red px-2.5 py-1 text-xs">✖</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex flex-col gap-3">
+        <div class="grid grid-cols-3 gap-2">
+          <div class="pixel-card p-2.5 text-center border-amber-500/60">
+            <div class="text-[10px] font-bold text-amber-300">GOLD</div>
+            <div class="text-lg font-black text-amber-400">🪙 <span id="wallet-gold">0</span></div>
+          </div>
+          <div class="pixel-card p-2.5 text-center border-sky-500/60">
+            <div class="text-[10px] font-bold text-sky-300">PXL</div>
+            <div class="text-lg font-black text-sky-400">💎 <span id="wallet-pxl">0</span></div>
+          </div>
+          <div class="pixel-card p-2.5 text-center border-emerald-500/60">
+            <div class="text-[10px] font-bold text-emerald-300">دولار وهمي</div>
+            <div class="text-lg font-black text-emerald-400">💵 <span id="wallet-usd">0.00$</span></div>
+          </div>
+        </div>
+
+        <div class="pixel-card p-3 border-emerald-500/60">
+          <div class="text-xs font-black text-emerald-300 mb-1">🏦 تحويل الذهب إلى دولار وهمي (اقتصاد صعب جداً)</div>
+          <p class="text-[11px] font-bold text-slate-300 mb-2">كل <b>1,000 GOLD</b> = <b>0.10$</b> فقط (لجمع <b>1.00$</b> تحتاج <b>10,000 GOLD</b>).</p>
+          <button onclick="window.convertGoldToUsd()" class="pixel-btn pixel-btn-green w-full py-2 text-xs">تحويل 1,000 GOLD ➜ +0.10$ وهمي</button>
+        </div>
+
+        <div class="pixel-card p-3 border-amber-500/60">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h3 class="text-sm font-black text-amber-300">🎁 الهدية الأسبوعية الكبرى</h3>
+              <p class="text-[10px] font-bold text-slate-300">+500 GOLD • +25 PXL • +0.02$ • +5 بذور عباد الشمس</p>
+            </div>
+          </div>
+          <div id="weekly-timer-box" class="text-center text-xs font-black bg-slate-900 border border-slate-700 rounded-lg py-1.5 mb-2">جاهزة!</div>
+          <button onclick="window.claimWeeklyGift()" id="btn-weekly-gift" class="pixel-btn pixel-btn-gold w-full py-2 text-xs">🎁 استلام الهدية الأسبوعية</button>
+        </div>
+
+        <div class="pixel-card p-3">
+          <div class="text-[11px] font-bold text-slate-400">عنوان المحفظة:</div>
+          <div class="flex items-center justify-between gap-2 mt-1">
+            <code id="wallet-address" class="text-xs font-black text-cyan-300 bg-slate-950 px-2.5 py-1 rounded border border-slate-700 break-all"></code>
+            <button onclick="window.copyWalletAddress()" class="pixel-btn pixel-btn-neutral px-2.5 py-1 text-[11px]">نسخ</button>
+          </div>
+          <h3 class="text-xs font-black text-slate-200 mt-3 mb-1.5">🧾 سجل المعاملات</h3>
+          <div id="tx-history" class="flex flex-col gap-1 max-h-32 overflow-y-auto text-[11px]"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 16. مصمم الشخصية ==================== -->
+  <div id="customizer-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+    <div class="pixel-box w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-cyan-500/40 bg-slate-800">
+        <h2 class="text-lg font-black text-purple-300">🎨 مصمم البدلات الفضائية (رانيا)</h2>
+        <button onclick="window.closeModal('customizer-modal')" class="pixel-btn pixel-btn-red px-2.5 py-1 text-xs">✖</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex flex-col gap-3">
+        <div class="flex flex-col items-center bg-indigo-950 border-2 border-cyan-400 rounded-xl p-4">
+          <canvas id="customizer-preview" width="110" height="110"></canvas>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-bold">
+          <div class="pixel-card p-2"><div class="mb-1">البشرة:</div><div id="cust-skin" class="flex gap-1.5 flex-wrap"></div></div>
+          <div class="pixel-card p-2"><div class="mb-1">الشعر/الخوذة:</div><div id="cust-hair" class="flex gap-1.5 flex-wrap"></div></div>
+          <div class="pixel-card p-2"><div class="mb-1">البدلة:</div><div id="cust-shirt" class="flex gap-1.5 flex-wrap"></div></div>
+          <div class="pixel-card p-2"><div class="mb-1">البنطال:</div><div id="cust-pants" class="flex gap-1.5 flex-wrap"></div></div>
+        </div>
+        <div class="pixel-card p-2 text-xs font-bold">
+          <div class="mb-1.5">الإكسسوارات:</div>
+          <div class="grid grid-cols-5 gap-1.5">
+            <button onclick="window.setAccessory('none')" class="acc-btn pixel-btn pixel-btn-neutral py-1 text-[10px]" data-acc="none">بدون</button>
+            <button onclick="window.setAccessory('hat')" class="acc-btn pixel-btn pixel-btn-neutral py-1 text-[10px]" data-acc="hat">👒 قبعة</button>
+            <button onclick="window.setAccessory('crown')" class="acc-btn pixel-btn pixel-btn-neutral py-1 text-[10px]" data-acc="crown">👑 تاج</button>
+            <button onclick="window.setAccessory('glasses')" class="acc-btn pixel-btn pixel-btn-neutral py-1 text-[10px]" data-acc="glasses">🕶️ نظارة</button>
+            <button onclick="window.setAccessory('scarf')" class="acc-btn pixel-btn pixel-btn-neutral py-1 text-[10px]" data-acc="scarf">🧣 وشاح</button>
+          </div>
+        </div>
+        <button onclick="window.saveCustomAppearance()" class="pixel-btn pixel-btn-green w-full py-2.5 text-sm">💾 حفظ البدلة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 17. الفرق والتيمات ==================== -->
+  <div id="teams-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+    <div class="pixel-box w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-cyan-500/40 bg-slate-800">
+        <h2 class="text-lg font-black text-amber-300">🛡️ الفرق الفضائية (Guilds)</h2>
+        <button onclick="window.closeModal('teams-modal')" class="pixel-btn pixel-btn-red px-2.5 py-1 text-xs">✖</button>
+      </div>
+      <div id="teams-content" class="p-4 overflow-y-auto flex flex-col gap-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 18. إرسال هدية لصديق (ياسين) ==================== -->
+  <div id="gift-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+    <div class="pixel-box w-full max-w-md overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-cyan-500/40 bg-slate-800">
+        <h2 class="text-lg font-black text-emerald-300">🎀 بريد ياسين للهدايا</h2>
+        <button onclick="window.closeModal('gift-modal')" class="pixel-btn pixel-btn-red px-2.5 py-1 text-xs">✖</button>
+      </div>
+      <div class="p-4 flex flex-col gap-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">اسم مستخدم الصديق:</label>
+          <input id="gift-recipient" type="text" placeholder="مثال: ahmed_99" class="w-full px-3 py-2 rounded-lg bg-slate-900 text-white text-sm font-bold border border-cyan-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold mb-1">الهدية:</label>
+            <select id="gift-type" class="w-full px-2 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold border border-cyan-500">
+              <option value="gold">🪙 GOLD</option>
+              <option value="pxl">💎 PXL</option>
+              <option value="seed_1">🌾 بذور قمح فضائي</option>
+              <option value="seed_5">🌻 عباد الشمس الكوني</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">الكمية:</label>
+            <input id="gift-amount" type="number" min="1" value="10" class="w-full px-3 py-2 rounded-lg bg-slate-900 text-white text-sm font-bold border border-cyan-500" />
+          </div>
+        </div>
+        <button onclick="window.sendGiftByUsername()" class="pixel-btn pixel-btn-green w-full py-2.5 text-sm">📤 تحقق من الحساب وأرسل</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[150] pixel-box px-4 py-2 text-sm font-black text-cyan-200 pointer-events-none text-center"></div>
+
+  <!-- ==================== SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'space-pixel-farm-v1';
+    let db = null, auth = null, user = null, isCloudReady = false;
+
+    const LOCAL_KEY = 'space_pixel_farm_accounts_v1';
+    const memoryAccounts = {};
+    try {
+      const saved = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}');
+      Object.assign(memoryAccounts, saved);
+    } catch (e) {}
+
+    function persistLocal() {
+      try { localStorage.setItem(LOCAL_KEY, JSON.stringify(memoryAccounts)); } catch (e) {}
+    }
+
+    async function initFirebase() {
+      const badge = document.getElementById('cloud-status-badge');
+      try {
+        if (typeof __firebase_config !== 'undefined') {
+          const app = initializeApp(JSON.parse(__firebase_config));
+          db = getFirestore(app);
+          auth = getAuth(app);
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+          user = auth.currentUser;
+          isCloudReady = Boolean(user);
+        }
+      } catch (e) { isCloudReady = false; }
+
+      if (isCloudReady) {
+        badge.className = 'bg-emerald-950 border border-emerald-500 rounded-lg px-3 py-1.5 text-center mb-3';
+        badge.innerHTML = '<p class="text-[11px] font-extrabold text-emerald-300">🌐 متصل بالسيرفر السحابي أونلاين (Firebase)</p>';
+        listenOnlineLobbyAndChat();
+      } else {
+        badge.className = 'bg-slate-800 border border-cyan-500 rounded-lg px-3 py-1.5 text-center mb-3';
+        badge.innerHTML = '<p class="text-[11px] font-extrabold text-cyan-200">💾 وضع الحفظ المحلي التلقائي (localStorage) جاهز</p>';
+      }
+      renderSavedAccountsList();
+    }
+
+    const memoryGlobalChat = [{ from: 'sara_farm', text: 'مرحباً بكم في المحطة الفضائية! كل البائعين في اللوبي 🚀' }];
+    const memoryDmChats = {};
+    let memoryTeams = [
+      { id: 't_nova', name: 'نخبة المجرة', icon: '👑', tag: 'NOVA', points: 520, members: ['sara_farm'] },
+      { id: 't_orbit', name: 'فرسان المدار', icon: '🚀', tag: 'ORBT', points: 340, members: ['omar_pro'] }
+    ];
+    let onlinePlayers = {};
+
+    async function cloudGetAccount(username) {
+      const u = username.trim().toLowerCase();
+      if (isCloudReady && user) {
+        try {
+          const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'accounts', u));
+          if (snap.exists()) return snap.data();
+        } catch (e) {}
+      }
+      return memoryAccounts[u] || null;
+    }
+
+    async function cloudSaveAccount(acc) {
+      const u = acc.username.trim().toLowerCase();
+      const sanitized = sanitizeAccountState(acc);
+      memoryAccounts[u] = sanitized;
+      persistLocal();
+      if (isCloudReady && user) {
+        try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'accounts', u), sanitized); } catch (e) {}
+      }
+    }
+
+    const USERNAME_REGEX = /^[a-z0-9_]{3,16}$/;
+    const loginAttempts = {};
+    const TWO_FA_TTL_MS = 3 * 60 * 1000;
+    const MAX_2FA_TRIES = 4;
+
+    async function hashPassword(password, salt) {
+      const enc = new TextEncoder();
+      const data = enc.encode(`${salt}:${password}`);
+      const buf = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function sanitizeAccountState(acc) {
+      const safe = { ...acc };
+      safe.username = String(safe.username || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 16);
+      safe.level = Math.max(1, Math.min(999, Math.floor(Number(safe.level) || 1)));
+      safe.farmLevel = Math.max(1, Math.min(100, Math.floor(Number(safe.farmLevel) || 1)));
+      safe.maxEnergy = Math.max(60, Math.min(1000, Math.floor(Number(safe.maxEnergy) || 60)));
+      safe.energy = Math.max(0, Math.min(safe.maxEnergy, Number(safe.energy) || 0));
+      safe.gold = Math.max(0, Math.min(100000000, Math.floor(Number(safe.gold) || 0)));
+      safe.pxl = Math.max(0, Math.min(1000000, Math.floor(Number(safe.pxl) || 0)));
+      safe.usd = Math.max(0, Math.min(100000, Number((Number(safe.usd) || 0).toFixed(3))));
+      safe.playtimeSec = Math.max(0, Math.floor(Number(safe.playtimeSec) || 0));
+      if (!Array.isArray(safe.plots) || safe.plots.length === 0) {
+        safe.plots = Array.from({ length: 3 }, () => ({ status: 'empty', watered: false, crop: null, plantedAt: 0, growDuration: 0 }));
+      } else {
+        safe.plots = safe.plots.slice(0, 20);
+      }
+      return safe;
+    }
+
+    async function cloudUpdatePresence() {
+      if (!state || !isCloudReady || !user) return;
+      try {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'lobby_presence', state.username), {
+          username: state.username, x: Math.round(player.x), y: Math.round(player.y),
+          zone: currentZone, appearance: state.appearance, updatedAt: Date.now()
+        });
+      } catch (e) {}
+    }
+
+    function listenOnlineLobbyAndChat() {
+      if (!isCloudReady || !user) return;
+      onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'lobby_presence'), (snap) => {
+        onlinePlayers = {};
+        snap.forEach(d => {
+          const p = d.data();
+          if (Date.now() - (p.updatedAt || 0) < 30000) onlinePlayers[p.username] = p;
+        });
+      }, () => {});
+      onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'global_chat'), (snap) => {
+        const arr = []; snap.forEach(d => arr.push(d.data()));
+        arr.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        memoryGlobalChat.length = 0; arr.slice(-40).forEach(m => memoryGlobalChat.push(m));
+        if (currentChatTab === 'global' && !document.getElementById('chat-panel').classList.contains('hidden')) renderChat();
+      }, () => {});
+    }
+
+    // =========================================================================
+    // CONSTANTS: 100 SEEDS, 22 MINERALS, 14 NPCs, PLAYTIME REWARDS
+    // =========================================================================
+    const TILE = 48;
+    const WORLD_COLS = 24;
+    const WORLD_ROWS = 16;
+    const WORLD_W = WORLD_COLS * TILE;
+    const WORLD_H = WORLD_ROWS * TILE;
+    const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+    const SKIN_COLORS = ['#fde0b8', '#f1c27d', '#d99a6c', '#a66b46', '#7c4d32'];
+    const HAIR_COLORS = ['#2b1d14', '#eab308', '#38bdf8', '#a855f7', '#d1d5db'];
+    const SHIRT_COLORS = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
+    const PANTS_COLORS = ['#1e3a8a', '#374151', '#78350f', '#065f46', '#581c87'];
+
+    // 100 Space Seeds
+    const SEED_EMOJIS = ['🌾','🥕','🌻','🍓','🌽','🍅','🍆','🥔','🎃','🍉','🍇','🍍','🥝','🥑','🌶️','🍄','🌹','🌷','💎','🚀','☄️','🌟','🪐','🔮'];
+    const SEED_NAMES = ['قمح','جزر','عباد شمس','فراولة','ذرة','طماطم','باذنجان','بطاطا','يقطين','بطيخ','عنب','أناناس','كيوي','أفوكادو','فلفل','فطر','وردة','توليب','نبتة بلورات','زهرة مدار','نجم كوني','قمر','سديم','مجرة'];
+    const CROPS = {};
+    for (let i = 1; i <= 100; i++) {
+      const tier = i <= 30 ? 'common' : i <= 60 ? 'rare' : i <= 85 ? 'epic' : 'legendary';
+      const baseCost = i <= 30 ? i * 5 : i <= 60 ? 180 + (i - 30) * 25 : i <= 85 ? 900 + (i - 60) * 120 : 4000 + (i - 85) * 900;
+      const emoji = SEED_EMOJIS[(i - 1) % SEED_EMOJIS.length];
+      const name = `${SEED_NAMES[(i - 1) % SEED_NAMES.length]} #${i}`;
+      CROPS[`seed_${i}`] = {
+        id: `seed_${i}`, name, emoji, sprout: '🌱', tier,
+        seedCost: baseCost,
+        sellGold: Math.round(baseCost * (tier === 'common' ? 1.45 : tier === 'rare' ? 1.6 : tier === 'epic' ? 1.85 : 2.2)),
+        sellPxl: tier === 'legendary' ? 4 : tier === 'epic' ? 2 : tier === 'rare' ? 1 : 0,
+        growSec: tier === 'common' ? 8 + (i % 10) : tier === 'rare' ? 18 + (i % 15) : tier === 'epic' ? 35 + (i % 20) : 60 + (i % 30),
+        xp: 4 + Math.floor(i / 4)
+      };
+    }
+
+    // 22 Minerals (Sunflower Land vibrant style)
+    const MINERALS = [
+      { id: 'wood', name: 'خشب فضائي', color: '#a16207', accent: '#fde047', rarity: 'common', chance: 1.0, value: 12, respawn: 300, smeltGold: 25, smeltUsd: 0 },
+      { id: 'stone', name: 'صخر قمري', color: '#94a3b8', accent: '#e2e8f0', rarity: 'common', chance: 0.30, value: 15, respawn: 18, smeltGold: 30, smeltUsd: 0 },
+      { id: 'coal', name: 'فحم نجمي', color: '#334155', accent: '#64748b', rarity: 'common', chance: 0.25, value: 22, respawn: 22, smeltGold: 45, smeltUsd: 0 },
+      { id: 'copper', name: 'نحاس أحمر', color: '#c2410c', accent: '#fb923c', rarity: 'common', chance: 0.20, value: 35, respawn: 26, smeltGold: 75, smeltUsd: 0 },
+      { id: 'iron', name: 'حديد نيزكي', color: '#64748b', accent: '#cbd5e1', rarity: 'uncommon', chance: 0.14, value: 48, respawn: 30, smeltGold: 110, smeltUsd: 0.005 },
+      { id: 'silver', name: 'فضة قمرية', color: '#cbd5e1', accent: '#ffffff', rarity: 'uncommon', chance: 0.10, value: 65, respawn: 35, smeltGold: 160, smeltUsd: 0.01 },
+      { id: 'gold_ore', name: 'خام ذهب', color: '#eab308', accent: '#fef08a', rarity: 'rare', chance: 0.07, value: 95, respawn: 40, smeltGold: 240, smeltUsd: 0.02 },
+      { id: 'emerald', name: 'زمرد كوني', color: '#10b981', accent: '#6ee7b7', rarity: 'rare', chance: 0.05, value: 140, respawn: 50, smeltGold: 360, smeltUsd: 0.03 },
+      { id: 'ruby', name: 'ياقوت شمسي', color: '#ef4444', accent: '#fca5a5', rarity: 'rare', chance: 0.04, value: 180, respawn: 55, smeltGold: 480, smeltUsd: 0.04 },
+      { id: 'sapphire', name: 'صفير سماوي', color: '#2563eb', accent: '#93c5fd', rarity: 'rare', chance: 0.04, value: 210, respawn: 60, smeltGold: 560, smeltUsd: 0.04 },
+      { id: 'amethyst', name: 'جمشت سديمي', color: '#9333ea', accent: '#d8b4fe', rarity: 'epic', chance: 0.025, value: 250, respawn: 65, smeltGold: 650, smeltUsd: 0.05 },
+      { id: 'diamond', name: 'ألماس نجمي', color: '#38bdf8', accent: '#e0f2fe', rarity: 'epic', chance: 0.015, value: 420, respawn: 80, smeltGold: 1100, smeltUsd: 0.08 },
+      { id: 'titanium', name: 'تيتانيوم', color: '#475569', accent: '#94a3b8', rarity: 'uncommon', chance: 0.08, value: 160, respawn: 48, smeltGold: 400, smeltUsd: 0.02 },
+      { id: 'platinum', name: 'بلاتين', color: '#e2e8f0', accent: '#f8fafc', rarity: 'epic', chance: 0.02, value: 280, respawn: 70, smeltGold: 720, smeltUsd: 0.05 },
+      { id: 'cobalt', name: 'كوبالت', color: '#0284c7', accent: '#38bdf8', rarity: 'rare', chance: 0.045, value: 190, respawn: 52, smeltGold: 500, smeltUsd: 0.03 },
+      { id: 'uranium', name: 'يورانيوم أخضر', color: '#65a30d', accent: '#bef264', rarity: 'epic', chance: 0.018, value: 330, respawn: 75, smeltGold: 850, smeltUsd: 0.06 },
+      { id: 'obsidian', name: 'أوبسيديان', color: '#1e1b4b', accent: '#6366f1', rarity: 'epic', chance: 0.02, value: 310, respawn: 72, smeltGold: 800, smeltUsd: 0.05 },
+      { id: 'opal', name: 'أوبال قوس قزح', color: '#ec4899', accent: '#f9a8d4', rarity: 'epic', chance: 0.012, value: 360, respawn: 78, smeltGold: 950, smeltUsd: 0.06 },
+      { id: 'meteorite', name: 'شظية نيزك', color: '#ea580c', accent: '#fdba74', rarity: 'legendary', chance: 0.008, value: 500, respawn: 90, smeltGold: 1400, smeltUsd: 0.10 },
+      { id: 'dark_matter', name: 'مادة مظلمة', color: '#0f172a', accent: '#a855f7', rarity: 'legendary', chance: 0.005, value: 750, respawn: 110, smeltGold: 2200, smeltUsd: 0.15 },
+      { id: 'stardust', name: 'غبار نجوم', color: '#facc15', accent: '#ffffff', rarity: 'legendary', chance: 0.006, value: 600, respawn: 95, smeltGold: 1700, smeltUsd: 0.12 },
+      { id: 'void_gem', name: 'جوهرة الفراغ', color: '#7e22ce', accent: '#38bdf8', rarity: 'legendary', chance: 0.003, value: 1200, respawn: 140, smeltGold: 3500, smeltUsd: 0.25 }
+    ];
+
+    const RARITY_LABELS = {
+      common: { ar: 'شائع', color: '#cbd5e1' },
+      uncommon: { ar: 'غير شائع', color: '#4ade80' },
+      rare: { ar: 'نادر', color: '#38bdf8' },
+      epic: { ar: 'ملحمي', color: '#c084fc' },
+      legendary: { ar: 'أسطوري', color: '#facc15' }
+    };
+
+    // Custom Pixel Art SVG Generator for every mineral (no emojis!)
+    function getMineralSvg(m, size = 34) {
+      if (!m) return '';
+      if (m.id === 'wood') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 16 16" style="image-rendering:pixelated;display:inline-block;">
+          <rect x="2" y="6" width="12" height="5" fill="${m.color}" stroke="#0f172a" stroke-width="1"/>
+          <rect x="1" y="7" width="2" height="3" fill="${m.accent}"/>
+          <rect x="5" y="7" width="7" height="1" fill="#78350f"/>
+          <rect x="4" y="9" width="8" height="1" fill="#78350f"/>
+        </svg>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 16 16" style="image-rendering:pixelated;display:inline-block;">
+        <polygon points="8,1 14,6 12,14 4,14 2,6" fill="${m.color}" stroke="#0f172a" stroke-width="1"/>
+        <polygon points="8,3 11,6 9,10 6,9" fill="${m.accent}" opacity="0.85"/>
+        <rect x="5" y="4" width="2" height="2" fill="#ffffff" opacity="0.9"/>
+      </svg>`;
+    }
+
+    function rollOreDrop() {
+      const pool = MINERALS.filter(m => m.id !== 'wood');
+      const total = pool.reduce((s, m) => s + m.chance, 0);
+      let r = Math.random() * total;
+      for (const m of pool) {
+        r -= m.chance;
+        if (r <= 0) return m;
+      }
+      return pool[0];
+    }
+
+    // Core runtime state & audio variables
+    let state = null;
+    let pendingAuth = null;
+    let currentZone = 'farm';
+    let selectedTool = 'hoe';
+    let activeSeedId = 'seed_1';
+    let currentShopTier = 'all';
+    let currentChatTab = 'global';
+    let activeDmTarget = '';
+    let activeDialogue = null;
+    let tempAppearance = null;
+    let lastSnackTime = 0;
+    let moveMode = false;
+    let draggedEntity = null; // { kind: 'node' | 'pond', index?: number }
+    let musicOn = false;
+    let musicTimer = null;
+    let melodyIdx = 0;
+    // سلم خماسي هادئ (Pentatonic) بأسلوب مزارع البيكسل دون نغمات حادة
+    const melodyNotes = [261.63, 293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66, 261.63, 329.63, 392.00, 293.66];
+    let audioCtx = null;
+    let deviceMode = 'desktop';
+
+    function playSound(freq = 330, dur = 0.14, type = 'sine', vol = 0.03) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        // فلتر تمرير منخفض لتنعيم الصوت ومنع الصفير
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(Math.min(1400, freq * 2.4), now);
+        filter.Q.setValueAtTime(0.7, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(Math.min(0.045, vol), now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      } catch (e) {}
+    }
+
+    function playUiClickSound() {
+      playSound(392, 0.06, 'sine', 0.025);
+    }
+
+    function playWaterSound() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const freqs = [520, 640, 480, 720];
+        freqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const filter = audioCtx.createBiquadFilter();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          const t0 = now + idx * 0.055;
+          osc.frequency.setValueAtTime(f, t0);
+          osc.frequency.exponentialRampToValueAtTime(f * 0.65, t0 + 0.09);
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(950, t0);
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.linearRampToValueAtTime(0.032, t0 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.11);
+          osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(t0); osc.stop(t0 + 0.12);
+        });
+      } catch (e) {}
+    }
+
+    function playPlantSound() {
+      playSound(240, 0.08, 'triangle', 0.032);
+      setTimeout(() => playSound(340, 0.07, 'sine', 0.026), 60);
+    }
+
+    function playHarvestSound() {
+      playSound(523.25, 0.09, 'triangle', 0.034);
+      setTimeout(() => playSound(659.25, 0.1, 'triangle', 0.034), 75);
+      setTimeout(() => playSound(783.99, 0.14, 'sine', 0.03), 150);
+    }
+
+    function playMineSound(isTree = false) {
+      if (isTree) {
+        playSound(190, 0.09, 'triangle', 0.035);
+        setTimeout(() => playSound(145, 0.1, 'sine', 0.025), 65);
+      } else {
+        playSound(440, 0.06, 'triangle', 0.032);
+        setTimeout(() => playSound(620, 0.08, 'sine', 0.026), 45);
+      }
+    }
+
+    function playFishSound() {
+      playSound(380, 0.08, 'sine', 0.03);
+      setTimeout(() => playSound(540, 0.1, 'triangle', 0.032), 80);
+      setTimeout(() => playSound(700, 0.14, 'sine', 0.03), 160);
+    }
+
+    function playSmeltSound() {
+      playSound(220, 0.12, 'sawtooth', 0.02);
+      setTimeout(() => playSound(480, 0.14, 'triangle', 0.032), 110);
+    }
+
+    function playCoinSound() {
+      playSound(784, 0.07, 'sine', 0.03);
+      setTimeout(() => playSound(1046.5, 0.11, 'sine', 0.03), 65);
+    }
+
+    function playModalSound(open = true) {
+      playSound(open ? 440 : 330, 0.07, 'sine', 0.022);
+    }
+
+    function setDeviceMode(mode) {
+      deviceMode = mode === 'mobile' ? 'mobile' : 'desktop';
+      playUiClickSound();
+      const mBtn = document.getElementById('device-mode-mobile');
+      const dBtn = document.getElementById('device-mode-desktop');
+      if (mBtn && dBtn) {
+        mBtn.className = deviceMode === 'mobile' ? 'pixel-btn pixel-btn-gold py-1.5 text-xs' : 'pixel-btn pixel-btn-neutral py-1.5 text-xs';
+        dBtn.className = deviceMode === 'desktop' ? 'pixel-btn pixel-btn-gold py-1.5 text-xs' : 'pixel-btn pixel-btn-neutral py-1.5 text-xs';
+      }
+      applyDeviceModeUi();
+    }
+
+    function applyDeviceModeUi() {
+      const dpad = document.getElementById('mobile-dpad');
+      if (!dpad) return;
+      if (deviceMode === 'mobile') {
+        dpad.classList.remove('sm:hidden');
+        dpad.classList.remove('hidden');
+      } else {
+        dpad.classList.add('sm:hidden');
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.classList.contains('pixel-btn-green')) playSound(523.25, 0.07, 'sine', 0.028);
+      else if (btn.classList.contains('pixel-btn-red')) playSound(240, 0.08, 'triangle', 0.028);
+      else if (btn.classList.contains('pixel-btn-gold')) playSound(587.33, 0.07, 'sine', 0.028);
+      else playUiClickSound();
+    }, true);
+
+    const TOOLS_SHOP = [
+      { id: 'hoe', name: 'مجرفة خشبية', emoji: '⛏️', cost: 40, maxDur: 20, reqLevel: 1 },
+      { id: 'water', name: 'مرش ماء', emoji: '💧', cost: 35, maxDur: 25, reqLevel: 1 },
+      { id: 'pickaxe', name: 'معول تعدين', emoji: '🪓', cost: 60, maxDur: 18, reqLevel: 2 },
+      { id: 'rod', name: 'سنارة صيد الأسماك', emoji: '🎣', cost: 75, maxDur: 15, reqLevel: 3 }
+    ];
+
+    function getSeedRequiredLevel(seedId) {
+      const idx = parseInt(String(seedId || '').replace('seed_', ''), 10) || 1;
+      if (idx <= 3) return 1;
+      return Math.min(999, 1 + Math.floor((idx - 1) / 3));
+    }
+
+    function getToolRequiredLevel(toolId) {
+      const tool = TOOLS_SHOP.find(t => t.id === toolId);
+      return tool ? (tool.reqLevel || 1) : 1;
+    }
+
+    function isSeedUnlocked(seedId, level = (state ? state.level : 1)) {
+      return (level || 1) >= getSeedRequiredLevel(seedId);
+    }
+
+    function isToolUnlocked(toolId, level = (state ? state.level : 1)) {
+      return (level || 1) >= getToolRequiredLevel(toolId);
+    }
+
+    const FISH_POOL = [
+      { id: 'fish_carp', name: 'سمك شبوط', emoji: '🐟', chance: 0.45, value: 25, rarity: 'common' },
+      { id: 'fish_trout', name: 'سمك سلمون مرقط', emoji: '🐠', chance: 0.30, value: 45, rarity: 'uncommon' },
+      { id: 'fish_puffer', name: 'سمكة منتفخة', emoji: '🐡', chance: 0.15, value: 85, rarity: 'rare' },
+      { id: 'fish_squid', name: 'حبار نادر', emoji: '🦑', chance: 0.08, value: 150, rarity: 'epic' },
+      { id: 'fish_golden', name: 'سمكة ذهبية أسطورية', emoji: '🦈', chance: 0.02, value: 320, rarity: 'legendary' }
+    ];
+
+    function rollFish() {
+      const total = FISH_POOL.reduce((s, f) => s + f.chance, 0);
+      let r = Math.random() * total;
+      for (const f of FISH_POOL) {
+        r -= f.chance;
+        if (r <= 0) return f;
+      }
+      return FISH_POOL[0];
+    }
+
+    function toggleMusic() {
+      musicOn = !musicOn;
+      if (musicOn) {
+        musicTimer = setInterval(() => {
+          const note = melodyNotes[melodyIdx % melodyNotes.length];
+          playSound(note, 0.42, 'sine', 0.026);
+          if (melodyIdx % 4 === 0) playSound(note * 0.5, 0.55, 'triangle', 0.014);
+          melodyIdx++;
+        }, 460);
+      } else if (musicTimer) {
+        clearInterval(musicTimer);
+        musicTimer = null;
+      }
+      showToast(musicOn ? '🎵 تم تشغيل الموسيقى الهادئة' : '🔇 تم إيقاف الموسيقى');
+    }
+
+    const QUEST_TEMPLATES = [
+      { id: 'q_harvest', npc: 'العم سالم', title: 'حصاد المزرعة', desc: 'احصد محصولين من مزرعتك', type: 'harvest', goal: 2, rewardGold: 80, rewardPxl: 1, rewardUsd: 0.01, rewardXp: 40 },
+      { id: 'q_gather', npc: 'فارس', title: 'جمع الموارد', desc: 'اجمع الخشب أو المعادن مرتين', type: 'gather', goal: 2, rewardGold: 90, rewardPxl: 1, rewardUsd: 0.01, rewardXp: 45 },
+      { id: 'q_smelt', npc: 'سامي', title: 'صهر المعادن', desc: 'اصهر معدناً واحداً في الفرن', type: 'smelt', goal: 1, rewardGold: 120, rewardPxl: 2, rewardUsd: 0.02, rewardXp: 60 },
+      { id: 'q_chat', npc: 'ليلى', title: 'تواصل اجتماعي', desc: 'أرسل رسالة في الشات العام', type: 'chat', goal: 1, rewardGold: 50, rewardPxl: 1, rewardUsd: 0, rewardXp: 25 },
+      { id: 'q_gift', npc: 'ياسين', title: 'كرم الأصدقاء', desc: 'أرسل هدية لصديقك', type: 'gift', goal: 1, rewardGold: 100, rewardPxl: 2, rewardUsd: 0.01, rewardXp: 50 }
+    ];
+
+    const PLAYTIME_MILESTONES = [
+      { id: 'pt_2', minutes: 2, label: 'لعب دقيقتين', gold: 60, pxl: 1, usd: 0.01 },
+      { id: 'pt_5', minutes: 5, label: 'لعب 5 دقائق', gold: 150, pxl: 2, usd: 0.02 },
+      { id: 'pt_15', minutes: 15, label: 'لعب 15 دقيقة', gold: 350, pxl: 5, usd: 0.05 },
+      { id: 'pt_30', minutes: 30, label: 'لعب 30 دقيقة', gold: 700, pxl: 10, usd: 0.10 }
+    ];
+
+    const NPCS = [
+      {
+        id: 'npc_salem', name: 'العم سالم', role: 'مرشد المزرعة', zone: 'farm',
+        x: 3.5 * TILE, y: 4.5 * TILE, houseX: 2 * TILE, houseY: 2.2 * TILE, houseName: 'كوخ الإرشاد', roofColor: '#d97706',
+        app: { skin: '#f1c27d', hair: '#d1d5db', shirt: '#16a34a', pants: '#78350f', accessory: 'hat' },
+        lines: ['مرحباً بك في مزرعة بيكسل! ابدأ بحرث الأراضي الثلاث وسقيها.', 'لشراء البذور أو سنارة الصيد أو المناجم، توجه إلى القرية.'],
+        actionLabel: '📜 فتح المهام', action: () => { closeDialogue(); openModal('quests-modal'); }
+      },
+      {
+        id: 'npc_sara', name: 'سارة', role: 'بائعة البذور', zone: 'lobby',
+        x: 5 * TILE, y: 4.8 * TILE, houseX: 3.5 * TILE, houseY: 2.5 * TILE, houseName: 'مشتل سارة', roofColor: '#16a34a',
+        app: { skin: '#fde0b8', hair: '#eab308', shirt: '#22c55e', pants: '#065f46', accessory: 'hat' },
+        lines: ['أهلاً بك! لدي 100 نوع من البذور من العادية حتى الأسطورية.'],
+        actionLabel: '🌱 فتح متجر البذور', action: () => { closeDialogue(); openModal('seed-vendor-modal'); }
+      },
+      {
+        id: 'npc_fares', name: 'فارس', role: 'ورشة الأدوات', zone: 'lobby',
+        x: 19 * TILE, y: 4.8 * TILE, houseX: 17.5 * TILE, houseY: 2.5 * TILE, houseName: 'ورشة فارس', roofColor: '#ea580c',
+        app: { skin: '#d99a6c', hair: '#2b1d14', shirt: '#ef4444', pants: '#374151', accessory: 'glasses' },
+        lines: ['الأدوات هنا قابلة للكسر! يمكنك أيضاً شراء سنارة الصيد من عندي.'],
+        actionLabel: '🛠️ شراء الأدوات', action: () => { closeDialogue(); openModal('tools-vendor-modal'); }
+      },
+      {
+        id: 'npc_sami', name: 'سامي', role: 'معمل الصهر', zone: 'lobby',
+        x: 5 * TILE, y: 12.2 * TILE, houseX: 3.5 * TILE, houseY: 10 * TILE, houseName: 'أفران سامي', roofColor: '#dc2626',
+        app: { skin: '#f1c27d', hair: '#2b1d14', shirt: '#f59e0b', pants: '#1e3a8a', accessory: 'scarf' },
+        lines: ['أحضر لي المعادن الخام وسأصهرها لك مقابل الذهب والدولار الوهمي!'],
+        actionLabel: '🔥 فتح الأفران', action: () => { closeDialogue(); openModal('furnace-vendor-modal'); }
+      },
+      {
+        id: 'npc_tareq', name: 'طارق', role: 'الأراضي والمناجم', zone: 'lobby',
+        x: 19 * TILE, y: 12.2 * TILE, houseX: 17.5 * TILE, houseY: 10 * TILE, houseName: 'مكتب طارق', roofColor: '#0284c7',
+        app: { skin: '#a66b46', hair: '#2b1d14', shirt: '#3b82f6', pants: '#374151', accessory: 'hat' },
+        lines: ['وسّع مزرعتك واشترِ المزيد من الأراضي والأشجار ومناجم المعادن!'],
+        actionLabel: '🏗️ شراء الأراضي', action: () => { closeDialogue(); openModal('land-vendor-modal'); }
+      },
+      {
+        id: 'npc_rashed', name: 'راشد', role: 'ترقية المزرعة', zone: 'lobby',
+        x: 12 * TILE, y: 4.2 * TILE, houseX: 10.5 * TILE, houseY: 1.9 * TILE, houseName: 'محطة الترقية', roofColor: '#9333ea',
+        app: { skin: '#fde0b8', hair: '#38bdf8', shirt: '#8b5cf6', pants: '#581c87', accessory: 'crown' },
+        lines: ['كل ترقية للمزرعة تزيد طاقتك وتسرّع النمو وتجدد الموارد.'],
+        actionLabel: '🚀 ترقية المزرعة', action: () => { closeDialogue(); openModal('upgrade-vendor-modal'); }
+      }
+    ];
+
+    // Notifications
+    function pushNotif(msg) {
+      if (!state) return;
+      state.notifications.unshift({ time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }), msg, read: false });
+      if (state.notifications.length > 30) state.notifications.pop();
+      showToast(msg);
+      renderBadges();
+    }
+
+    function addTx(desc, amount) {
+      if (!state) return;
+      if (!Array.isArray(state.txs)) state.txs = [];
+      state.txs.unshift({
+        time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
+        desc: String(desc || ''),
+        amount: String(amount || '')
+      });
+      if (state.txs.length > 50) state.txs.pop();
+    }
+
+    function createDefaultAccount(username, email, passwordHash, passwordSalt) {
+      const randHex = () => Math.floor(Math.random() * 0xffff).toString(16).toUpperCase().padStart(4, '0');
+      return {
+        username, name: username, email, passwordHash, passwordSalt,
+        wallet: `0xFARM${randHex()}...${randHex()}`,
+        level: 1, xp: 0, xpToNext: 150,
+        farmLevel: 1,
+        energy: 60, maxEnergy: 60,
+        hasLandPass: false,
+        gold: 150, pxl: 5, usd: 0.0,
+        playtimeSec: 0, claimedPlaytime: [],
+        appearance: { skin: '#fde0b8', hair: '#eab308', shirt: '#16a34a', pants: '#78350f', accessory: 'hat' },
+        friends: ['sara_farm'], teamId: null,
+        tools: { hoe: 20, water: 25, pickaxe: 18, rod: 0 },
+        toolsMax: { hoe: 20, water: 25, pickaxe: 18, rod: 15 },
+        hasFurnace: false,
+        seeds: { seed_1: 4, seed_2: 2 },
+        inventory: {},
+        // مزرعة البداية: 3 قطع أرض زراعية وشجرة واحدة فقط (لا يوجد منجم معادن مجاني عند الدخول!)
+        plots: Array.from({ length: 3 }, () => ({ status: 'empty', watered: false, crop: null, plantedAt: 0, growDuration: 0 })),
+        plotOffsets: Array.from({ length: 20 }, (_, idx) => {
+          const cols = 5;
+          return { dx: (idx % cols) * TILE, dy: Math.floor(idx / cols) * TILE };
+        }),
+        plotsOrigin: { x: 7 * TILE, y: 6 * TILE },
+        resourceNodes: [
+          { id: 'r_tree_1', mineralId: 'wood', x: 5.0 * TILE, y: 7.5 * TILE, respawnAt: 0 }
+        ],
+        quests: QUEST_TEMPLATES.map(q => ({ ...q, progress: 0 })),
+        landPassQuests: [
+          { id: 'lp_1', npc: 'بطاقة LandPass', title: 'حصاد النخبة', desc: 'احصد 5 محاصيل من مزرعتك', type: 'harvest', goal: 5, rewardGold: 350, rewardPxl: 6, rewardUsd: 0.05, rewardXp: 120 },
+          { id: 'lp_2', npc: 'بطاقة LandPass', title: 'تنقيب عميق', desc: 'اجمع 5 موارد أو معادن', type: 'gather', goal: 5, rewardGold: 420, rewardPxl: 8, rewardUsd: 0.06, rewardXp: 140 },
+          { id: 'lp_3', npc: 'بطاقة LandPass', title: 'صهر متقدم', desc: 'اصهر 3 معادن في الفرن', type: 'smelt', goal: 3, rewardGold: 500, rewardPxl: 10, rewardUsd: 0.08, rewardXp: 180 }
+        ],
+        notifications: [{ time: 'الآن', msg: 'مرحباً بك في مزرعتك! لشراء سنارة صيد أو مناجم توجه إلى القرية.', read: false }],
+        lastWeeklyGift: 0,
+        txs: [{ time: 'الآن', desc: 'مكافأة البداية', amount: '+150 GOLD' }]
+      };
+    }
+
+    // Starfield for Space Theme
+    const stars = Array.from({ length: 110 }, () => ({
+      x: Math.random() * WORLD_W, y: Math.random() * WORLD_H,
+      r: Math.random() * 2 + 0.6, a: Math.random(), s: Math.random() * 0.02 + 0.005
+    }));
+
+    const player = { x: 10.5 * TILE, y: 5.5 * TILE, targetX: null, targetY: null, speed: 210, walkCycle: 0 };
+    const keys = {};
+    const floatingTexts = [];
+    const rainDrops = Array.from({ length: 48 }, () => ({
+      x: Math.random() * WORLD_W,
+      y: Math.random() * WORLD_H,
+      speed: 360 + Math.random() * 180
+    }));
+    let rainTimer = 0;
+
+    function spawnWorldText(x, y, text, color = '#38bdf8') {
+      floatingTexts.push({ x, y, text, color, life: 1.2, maxLife: 1.2 });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function setLoginError(msg) {
+      const el = document.getElementById('login-error-msg');
+      if (!el) return;
+      if (!msg) {
+        el.textContent = '';
+        el.classList.add('hidden');
+      } else {
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+    }
+
+    // Hard XP curve + Big Level Up rewards
+    function gainXp(amount, wx, wy) {
+      state.xp += amount;
+      while (state.xp >= state.xpToNext) {
+        state.xp -= state.xpToNext;
+        state.level += 1;
+        state.xpToNext = Math.round(state.xpToNext * 1.75 + 100);
+        const rGold = state.level * 120;
+        const rPxl = state.level * 3;
+        const rUsd = Number((0.02 * state.level).toFixed(2));
+        state.maxEnergy += 10; state.energy = state.maxEnergy;
+        state.gold += rGold; state.pxl += rPxl; state.usd = Number((state.usd + rUsd).toFixed(3));
+        state.seeds.seed_5 = (state.seeds.seed_5 || 0) + 2;
+        addTx(`ترقية للمستوى ${state.level}`, `+${rGold}G +${rPxl}P +${rUsd}$`);
+        pushNotif(`🎉 مستوى جديد ${state.level}! ربحت ${rGold} GOLD و ${rPxl} PXL و ${rUsd}$!`);
+        playSound(660, 0.2, 'triangle', 0.08);
+      }
+      if (wx !== undefined) spawnWorldText(wx, wy - 24, `+${amount} XP`, '#c084fc');
+    }
+
+    function updateQuestProgress(type) {
+      state.quests.forEach(q => {
+        if (q.type === type && q.progress < q.goal) {
+          q.progress += 1;
+          if (q.progress === q.goal) pushNotif(`📜 مهمة "${q.title}" جاهزة للاستلام!`);
+        }
+      });
+      if (state.hasLandPass && Array.isArray(state.landPassQuests)) {
+        state.landPassQuests.forEach(q => {
+          if (q.type === type && q.progress < q.goal) {
+            q.progress += 1;
+            if (q.progress === q.goal) pushNotif(`🎟️ مهمة LandPass "${q.title}" جاهزة للاستلام!`);
+          }
+        });
+      }
+      renderBadges();
+    }
+
+    function saveGame() { if (state) cloudSaveAccount(state); }
+
+    // =========================================================================
+    // AUTH & 2FA
+    // =========================================================================
+    function switchAuthTab(tab) {
+      setLoginError('');
+      document.getElementById('auth-2fa-form').classList.add('hidden');
+      const isLogin = tab === 'login';
+      document.getElementById('auth-login-form').classList.toggle('hidden', !isLogin);
+      document.getElementById('auth-register-form').classList.toggle('hidden', isLogin);
+      document.getElementById('auth-tab-login').className = isLogin ? 'pixel-btn pixel-btn-gold flex-1 py-2 text-xs' : 'pixel-btn pixel-btn-neutral flex-1 py-2 text-xs';
+      document.getElementById('auth-tab-register').className = !isLogin ? 'pixel-btn pixel-btn-gold flex-1 py-2 text-xs' : 'pixel-btn pixel-btn-neutral flex-1 py-2 text-xs';
+      renderSavedAccountsList();
+    }
+
+    function renderSavedAccountsList() {
+      const list = Object.values(memoryAccounts);
+      const wrap = document.getElementById('saved-accounts-wrap');
+      if (!list.length) { wrap.classList.add('hidden'); return; }
+      wrap.classList.remove('hidden');
+      document.getElementById('saved-accounts-list').innerHTML = list.map(a => `<button onclick="document.getElementById('login-username').value='${a.username}'" class="px-2 py-1 rounded bg-slate-800 border border-cyan-500 text-[11px] font-black text-cyan-200">👤 ${a.username}</button>`).join('');
+    }
+
+    document.getElementById('reg-username').addEventListener('input', async (e) => {
+      const val = e.target.value.trim().toLowerCase();
+      const s = document.getElementById('reg-username-status');
+      if (!val) { s.textContent = ''; return; }
+      const ex = await cloudGetAccount(val);
+      s.textContent = ex ? '❌ اسم المستخدم مستخدم بالفعل' : '✅ اسم المستخدم متاح';
+      s.className = `text-[11px] font-bold mt-0.5 ${ex ? 'text-red-400' : 'text-emerald-400'}`;
+    });
+
+    function triggerGmailCode(email) {
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      pendingAuth.code = code;
+      pendingAuth.expiresAt = Date.now() + TWO_FA_TTL_MS;
+      pendingAuth.tries = 0;
+      document.getElementById('twofa-email-label').textContent = email;
+      document.getElementById('gmail-sim-to').textContent = email;
+      document.getElementById('gmail-sim-code').textContent = code;
+      document.getElementById('gmail-sim-toast').classList.remove('hidden');
+      document.getElementById('auth-login-form').classList.add('hidden');
+      document.getElementById('auth-register-form').classList.add('hidden');
+      document.getElementById('auth-2fa-form').classList.remove('hidden');
+    }
+
+    async function initiateRegister() {
+      const username = document.getElementById('reg-username').value.trim().toLowerCase();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const password = document.getElementById('reg-password').value;
+      if (!USERNAME_REGEX.test(username) || await cloudGetAccount(username)) {
+        showToast('اسم المستخدم يجب أن يكون 3-16 حرفاً/رقماً إنجليزياً وغير مكرر!');
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 6) {
+        showToast('تحقق من صحة البريد وكلمة المرور (6 أحرف على الأقل)!');
+        return;
+      }
+      const salt = crypto.randomUUID ? crypto.randomUUID().slice(0, 8) : String(Math.random()).slice(2, 10);
+      const passwordHash = await hashPassword(password, salt);
+      pendingAuth = { mode: 'register', username, email, passwordHash, passwordSalt: salt, code: '' };
+      triggerGmailCode(email);
+    }
+
+    async function initiateLogin() {
+      setLoginError('');
+      const username = document.getElementById('login-username').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+      if (!USERNAME_REGEX.test(username)) {
+        setLoginError('❌ صيغة اسم المستخدم غير صحيحة (3-16 حرف/رقم إنجليزي).');
+        return;
+      }
+
+      const attempt = loginAttempts[username] || { fails: 0, lockUntil: 0 };
+      if (Date.now() < attempt.lockUntil) {
+        const left = Math.ceil((attempt.lockUntil - Date.now()) / 1000);
+        setLoginError(`⏳ تم إيقاف المحاولات مؤقتاً (${left}ث) لحماية الحساب.`);
+        return;
+      }
+
+      const acc = await cloudGetAccount(username);
+      if (!acc) {
+        setLoginError('❌ هذا الحساب غير موجود! اضغط على "حساب جديد" لإنشائه.');
+        return;
+      }
+
+      let valid = false;
+      if (acc.passwordHash && acc.passwordSalt) {
+        const candidateHash = await hashPassword(password, acc.passwordSalt);
+        valid = candidateHash === acc.passwordHash;
+      } else if (acc.password) {
+        valid = acc.password === password;
+      }
+
+      if (!valid) {
+        attempt.fails += 1;
+        const remaining = Math.max(0, 5 - attempt.fails);
+        if (attempt.fails >= 5) {
+          attempt.lockUntil = Date.now() + 20000;
+          attempt.fails = 0;
+          setLoginError('⏳ كلمة المرور خاطئة 5 مرات. انتظر 20 ثانية أو جرّب "حساب جديد".');
+        } else {
+          setLoginError(`❌ كلمة المرور غير صحيحة! (${remaining} محاولات متبقية)`);
+        }
+        loginAttempts[username] = attempt;
+        return;
+      }
+
+      delete loginAttempts[username];
+      pendingAuth = { mode: 'login', username, email: acc.email, code: '', accountData: sanitizeAccountState(acc) };
+      triggerGmailCode(acc.email);
+    }
+
+    function resend2FACode() { if (pendingAuth) triggerGmailCode(pendingAuth.email); }
+    function cancel2FA() { pendingAuth = null; document.getElementById('gmail-sim-toast').classList.add('hidden'); switchAuthTab('login'); }
+
+    async function verify2FA() {
+      if (!pendingAuth) return;
+      if (Date.now() > (pendingAuth.expiresAt || 0)) {
+        showToast('⌛ انتهت صلاحية كود التحقق! أعد الإرسال.');
+        return;
+      }
+      const entered = document.getElementById('twofa-code-input').value.trim();
+      if (entered !== pendingAuth.code) {
+        pendingAuth.tries = (pendingAuth.tries || 0) + 1;
+        if (pendingAuth.tries >= MAX_2FA_TRIES) {
+          showToast('❌ تجاوزت الحد المسموح لمحاولات التحقق!');
+          cancel2FA();
+          return;
+        }
+        showToast(`❌ كود التحقق غير صحيح! (${MAX_2FA_TRIES - pendingAuth.tries} محاولات متبقية)`);
+        return;
+      }
+      state = pendingAuth.mode === 'register'
+        ? sanitizeAccountState(createDefaultAccount(pendingAuth.username, pendingAuth.email, pendingAuth.passwordHash, pendingAuth.passwordSalt))
+        : sanitizeAccountState(pendingAuth.accountData);
+      if (pendingAuth.mode === 'register') await cloudSaveAccount(state);
+      document.getElementById('gmail-sim-toast').classList.add('hidden');
+      document.getElementById('twofa-code-input').value = '';
+      pendingAuth = null;
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('game-hud').classList.remove('hidden');
+      document.getElementById('game-world').classList.remove('hidden');
+      document.getElementById('game-toolbar').classList.remove('hidden');
+      applyDeviceModeUi();
+      resizeCanvas(); renderHud(); cloudUpdatePresence();
+    }
+
+    function logout() {
+      if (!state) return;
+      saveGame(); state = null;
+      document.getElementById('game-hud').classList.add('hidden');
+      document.getElementById('game-world').classList.add('hidden');
+      document.getElementById('game-toolbar').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      switchAuthTab('login');
+    }
+
+    // =========================================================================
+    // VENDORS IN LOBBY
+    // =========================================================================
+    function setShopTier(tier) {
+      currentShopTier = tier;
+      document.querySelectorAll('.tier-btn').forEach(b => b.className = b.dataset.tier === tier ? 'tier-btn pixel-btn pixel-btn-gold px-2 py-0.5 text-[10px]' : 'tier-btn pixel-btn pixel-btn-neutral px-2 py-0.5 text-[10px]');
+      renderSeedVendor();
+    }
+
+    function renderSeedVendor() {
+      const q = (document.getElementById('shop-search').value || '').trim();
+      const playerLevel = (state && state.level) || 1;
+      const list = Object.values(CROPS).filter(cr => {
+        const reqLv = getSeedRequiredLevel(cr.id);
+        const matchesTier = currentShopTier === 'all' || cr.tier === currentShopTier;
+        const matchesSearch = !q || cr.name.includes(q);
+        // تظهر البذور المتاحة لمستوى اللاعب حالياً + مستوى واحد قادم كمعاينة مقفلة
+        const visibleByLevel = reqLv <= playerLevel + 1;
+        return matchesTier && matchesSearch && visibleByLevel;
+      });
+      document.getElementById('seed-vendor-content').innerHTML = list.map(cr => {
+        const reqLv = getSeedRequiredLevel(cr.id);
+        const locked = playerLevel < reqLv;
+        return `
+        <div class="pixel-card p-2.5 flex items-center justify-between gap-2 bg-slate-900 text-amber-50 ${locked ? 'border-red-500/70 opacity-80' : 'border-amber-500/80'}">
+          <div class="min-w-0">
+            <div class="text-sm font-black text-amber-200 truncate flex items-center gap-1">
+              <span>${locked ? '🔒' : cr.emoji}</span>
+              <span>${cr.name}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded ${locked ? 'bg-red-900 text-red-200' : 'bg-emerald-900 text-emerald-200'}">Lv ${reqLv}</span>
+            </div>
+            <div class="text-xs font-extrabold text-emerald-300">بيع: ${cr.sellGold}🪙 ${cr.sellPxl ? `+${cr.sellPxl}💎` : ''} • ${cr.growSec}ث</div>
+          </div>
+          <div class="flex flex-col gap-1 shrink-0">
+            <button onclick="window.buySeed('${cr.id}')" ${locked ? 'disabled' : ''} class="pixel-btn ${locked ? 'pixel-btn-neutral' : 'pixel-btn-green'} px-2.5 py-1 text-xs">${locked ? `🔒 Lv ${reqLv}` : `شراء ${cr.seedCost}🪙`}</button>
+            <button onclick="window.equipSeed('${cr.id}')" ${locked ? 'disabled' : ''} class="pixel-btn ${locked ? 'pixel-btn-neutral' : 'pixel-btn-amber'} px-2.5 py-0.5 text-[11px]">تجهيز (${state.seeds[cr.id] || 0})</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    function buySeed(id) {
+      const cr = CROPS[id];
+      const reqLv = getSeedRequiredLevel(id);
+      if ((state.level || 1) < reqLv) {
+        showToast(`🔒 تحتاج إلى المستوى ${reqLv} لشراء ${cr.name}!`);
+        return;
+      }
+      if (state.gold < cr.seedCost) { showToast('لا تملك GOLD كافياً!'); return; }
+      state.gold -= cr.seedCost; state.seeds[id] = (state.seeds[id] || 0) + 1;
+      activeSeedId = id; addTx(`شراء ${cr.name}`, `-${cr.seedCost} GOLD`); playCoinSound(); saveGame(); renderHud(); renderSeedVendor();
+    }
+    function equipSeed(id) {
+      const reqLv = getSeedRequiredLevel(id);
+      if ((state.level || 1) < reqLv) {
+        showToast(`🔒 لا يمكنك استعمال ${CROPS[id].name} قبل المستوى ${reqLv}!`);
+        return;
+      }
+      activeSeedId = id; selectTool('seed_active'); renderHud(); closeModal('seed-vendor-modal');
+    }
+
+    function renderToolsVendor() {
+      const playerLevel = (state && state.level) || 1;
+      document.getElementById('tools-vendor-content').innerHTML = TOOLS_SHOP.map(t => {
+        const reqLv = t.reqLevel || 1;
+        const locked = playerLevel < reqLv;
+        return `
+        <div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50 ${locked ? 'border-red-500/70 opacity-85' : 'border-amber-500/80'}">
+          <div>
+            <b class="text-sm text-amber-300">${locked ? '🔒' : t.emoji} ${t.name} <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-amber-200">Lv ${reqLv}</span></b>
+            <div class="text-xs font-bold text-emerald-300">المتانة الحالية: ${state.tools[t.id]}/${state.toolsMax[t.id]}</div>
+          </div>
+          <button onclick="window.buyTool('${t.id}', ${t.cost}, ${t.maxDur})" ${locked ? 'disabled' : ''} class="pixel-btn ${locked ? 'pixel-btn-neutral' : 'pixel-btn-gold'} px-3 py-1.5 text-xs">${locked ? `🔒 Lv ${reqLv}` : `شراء (${t.cost}🪙)`}</button>
+        </div>`;
+      }).join('');
+    }
+    function buyTool(id, cost, maxDur) {
+      const reqLv = getToolRequiredLevel(id);
+      if ((state.level || 1) < reqLv) {
+        showToast(`🔒 تحتاج إلى المستوى ${reqLv} لشراء هذه الأداة!`);
+        return;
+      }
+      if (state.gold < cost) { showToast('لا تملك GOLD كافياً!'); return; }
+      state.gold -= cost; state.tools[id] = maxDur; state.toolsMax[id] = maxDur;
+      addTx(`شراء أداة ${id}`, `-${cost} GOLD`); playCoinSound(); saveGame(); renderHud(); renderToolsVendor();
+      showToast('✅ تم شراء أداة جديدة بمتانة كاملة!');
+    }
+
+    function renderFurnaceVendor() {
+      const el = document.getElementById('furnace-vendor-content');
+      if (!state.hasFurnace) {
+        el.innerHTML = `<div class="pixel-card p-4 text-center bg-slate-900 text-amber-50"><div class="text-4xl mb-2">🔥</div><b class="text-orange-300 text-base">فرن صهر المعادن الفضائي</b><p class="text-xs font-bold text-amber-100 my-2">يسمح لك بطهي وصهر المعادن الخام لتحويلها إلى ذهب وأجزاء من الدولار الوهمي ($).</p><button onclick="window.buyFurnace()" class="pixel-btn pixel-btn-amber px-4 py-2 text-sm">شراء الفرن (1800🪙)</button></div>`;
+        return;
+      }
+      const list = MINERALS.filter(m => (state.inventory[m.id] || 0) > 0);
+      el.innerHTML = `<div class="text-xs font-black text-emerald-300 mb-1">✅ لديك فرن صهر نشط! اختر معدناً لصهره:</div>` +
+        (list.length ? list.map(m => `<div class="pixel-card p-2.5 flex justify-between items-center bg-slate-900 text-amber-50"><div class="flex items-center gap-2">${getMineralSvg(m, 30)}<b class="text-amber-200">${m.name} (×${state.inventory[m.id]})</b></div><button onclick="window.smeltMineral('${m.id}')" class="pixel-btn pixel-btn-amber px-3 py-1 text-xs">صهر ➜ +${m.smeltGold}🪙 ${m.smeltUsd ? `+${m.smeltUsd}$` : ''}</button></div>`).join('') : '<div class="text-center font-bold text-amber-200 bg-slate-900/80 p-4 rounded-lg">لا توجد معادن خام في حقيبتك حالياً.</div>');
+    }
+    function buyFurnace() {
+      if (state.gold < 1800) { showToast('تحتاج 1,800 GOLD!'); return; }
+      state.gold -= 1800; state.hasFurnace = true; addTx('شراء فرن صهر', '-1800 GOLD');
+      saveGame(); renderHud(); renderFurnaceVendor();
+    }
+    function smeltMineral(id) {
+      if ((state.inventory[id] || 0) <= 0) return;
+      const m = MINERALS.find(x => x.id === id);
+      state.inventory[id] -= 1; state.gold += m.smeltGold;
+      if (m.smeltUsd) state.usd = Number((state.usd + m.smeltUsd).toFixed(3));
+      gainXp(12); updateQuestProgress('smelt');
+      addTx(`صهر ${m.name}`, `+${m.smeltGold}G ${m.smeltUsd ? `+${m.smeltUsd}$` : ''}`);
+      saveGame(); renderHud(); renderFurnaceVendor(); playSmeltSound();
+    }
+
+    function renderLandVendor() {
+      const plotCost = 1400 + state.plots.length * 650;
+      const nodeCost = 2200 + state.resourceNodes.length * 950;
+      document.getElementById('land-vendor-content').innerHTML = `
+        <div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50">
+          <div><b class="text-emerald-300">🟫 قطعة أرض زراعية فضائية جديدة</b><div class="text-xs font-bold text-amber-100">تملك حالياً: ${state.plots.length} / 20</div></div>
+          <button onclick="window.buyPlot(${plotCost})" ${state.plots.length >= 20 ? 'disabled' : ''} class="pixel-btn pixel-btn-green px-3 py-1.5 text-xs">شراء (${plotCost}🪙)</button>
+        </div>
+        <div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50">
+          <div><b class="text-cyan-300">🌳 شجرة خشب فضائي جديدة</b><div class="text-xs font-bold text-amber-100">توضع تلقائياً في مزرعتك</div></div>
+          <button onclick="window.buyResourceNode('wood', ${nodeCost})" class="pixel-btn pixel-btn-blue px-3 py-1.5 text-xs">شراء (${nodeCost}🪙)</button>
+        </div>
+        <div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50">
+          <div><b class="text-amber-300">💎 منجم معادن نادرة (ألماس/ذهب)</b><div class="text-xs font-bold text-amber-100">يتجدد تلقائياً بعد الجمع</div></div>
+          <button onclick="window.buyResourceNode('diamond', ${nodeCost + 2400})" class="pixel-btn pixel-btn-gold px-3 py-1.5 text-xs">شراء (${nodeCost + 2400}🪙)</button>
+        </div>`;
+    }
+    function buyPlot(cost) {
+      if (state.gold < cost) { showToast('لا تملك GOLD كافياً!'); return; }
+      if (state.plots.length >= 20) return;
+      state.gold -= cost; state.plots.push({ status: 'empty', watered: false, crop: null, plantedAt: 0, growDuration: 0 });
+      addTx('شراء أرض زراعية', `-${cost} GOLD`); saveGame(); renderHud(); renderLandVendor();
+    }
+    function buyResourceNode(mineralId, cost) {
+      if (state.gold < cost) { showToast('لا تملك GOLD كافياً!'); return; }
+      state.gold -= cost;
+      const rx = (2 + Math.random() * 16) * TILE;
+      const ry = (6 + Math.random() * 7) * TILE;
+      state.resourceNodes.push({ id: 'rn_' + Date.now(), mineralId, x: rx, y: ry, respawnAt: 0 });
+      addTx(`شراء منبع ${mineralId}`, `-${cost} GOLD`); saveGame(); renderHud(); renderLandVendor();
+    }
+
+    function renderUpgradeVendor() {
+      const cost = 2500 + (state.farmLevel - 1) * 1800;
+      document.getElementById('upgrade-vendor-content').innerHTML = `
+        <div class="pixel-card p-4 text-center bg-slate-900 text-amber-50">
+          <div class="text-4xl mb-2">🚀</div>
+          <b class="text-lg text-purple-300">مستوى مزرعتك الحالي: Lv ${state.farmLevel}</b>
+          <p class="text-xs font-bold text-amber-100 my-2">كل ترقية تزيد الطاقة القصوى +20 وتسرّع نمو النباتات وتجدد المعادن بنسبة 15%!</p>
+          <button onclick="window.upgradeFarm(${cost})" class="pixel-btn pixel-btn-purple px-5 py-2.5 text-sm">ترقية المزرعة (${cost}🪙)</button>
+        </div>`;
+    }
+    function upgradeFarm(cost) {
+      if (state.gold < cost) { showToast('لا تملك GOLD كافياً!'); return; }
+      state.gold -= cost; state.farmLevel += 1; state.maxEnergy += 20; state.energy = state.maxEnergy;
+      addTx(`ترقية المزرعة Lv ${state.farmLevel}`, `-${cost} GOLD`);
+      pushNotif(`🚀 تم ترقية مزرعتك إلى المستوى ${state.farmLevel}!`);
+      playHarvestSound(); saveGame(); renderHud(); renderUpgradeVendor();
+    }
+
+    // =========================================================================
+    // FARMING & MINING WITH TOOL DURABILITY
+    // =========================================================================
+    function selectTool(tool) {
+      if (tool === 'seed_active') {
+        const reqLv = getSeedRequiredLevel(activeSeedId);
+        if ((state.level || 1) < reqLv) {
+          showToast(`🔒 البذرة المحددة تتطلب المستوى ${reqLv}!`);
+          return;
+        }
+      } else if (tool !== 'harvest') {
+        const reqLv = getToolRequiredLevel(tool);
+        if ((state.level || 1) < reqLv) {
+          showToast(`🔒 هذه الأداة تتطلب المستوى ${reqLv}!`);
+          return;
+        }
+      }
+      selectedTool = tool;
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('tool-active'));
+      const btn = document.querySelector(`.tool-btn[data-tool="${tool}"]`);
+      if (btn) btn.classList.add('tool-active');
+    }
+
+    function useToolDurability(toolId) {
+      const reqLv = getToolRequiredLevel(toolId);
+      if ((state.level || 1) < reqLv) {
+        showToast(`🔒 لا يمكنك استعمال هذه الأداة قبل المستوى ${reqLv}!`);
+        return false;
+      }
+      if ((state.tools[toolId] || 0) <= 0) {
+        pushNotif(`💥 أداتك (${toolId}) مكسورة! اذهب إلى فارس في اللوبي لشراء أداة جديدة.`);
+        playSound(150, 0.18, 'sawtooth');
+        return false;
+      }
+      state.tools[toolId] -= 1;
+      if (state.tools[toolId] === 0) {
+        pushNotif(`💥 تحذير: انكسرت أداة (${toolId})! اشترِ واحدة جديدة من فارس في اللوبي.`);
+        playSound(120, 0.25, 'sawtooth');
+      }
+      return true;
+    }
+
+    function consumeEnergy(amt) {
+      if (state.energy < amt) { showToast('⚡ طاقتك نفدت! اضغط 🧪 أو زر أم يوسف.'); return false; }
+      state.energy -= amt; return true;
+    }
+
+    function interactPlot(idx, wx, wy) {
+      const plot = state.plots[idx];
+      const elapsedWatered = (plot.watered && plot.plantedAt > 0) ? (Date.now() - plot.plantedAt) / 1000 : 0;
+      if (plot.status === 'planted' && plot.watered && plot.plantedAt > 0 && elapsedWatered >= plot.growDuration) {
+        const crop = CROPS[plot.crop];
+        state.inventory[crop.id] = (state.inventory[crop.id] || 0) + 1;
+        plot.status = 'tilled'; plot.watered = false; plot.crop = null; plot.plantedAt = 0;
+        gainXp(crop.xp, wx, wy); updateQuestProgress('harvest');
+        spawnWorldText(wx, wy, `+1 ${crop.emoji}`, '#fde047'); playHarvestSound();
+        saveGame(); renderHud(); return;
+      }
+      if (selectedTool === 'hoe' && plot.status === 'empty') {
+        if (!useToolDurability('hoe') || !consumeEnergy(2)) return;
+        plot.status = 'tilled'; spawnWorldText(wx, wy, 'حُرثت الأرض', '#e2e8f0'); playPlantSound();
+      } else if (selectedTool === 'water' && plot.status !== 'empty') {
+        if (!useToolDurability('water') || !consumeEnergy(1)) return;
+        plot.watered = true;
+        rainTimer = 2.2;
+        playWaterSound();
+        if (plot.status === 'planted' && !plot.plantedAt) {
+          plot.plantedAt = Date.now();
+          spawnWorldText(wx, wy, 'سُقيت وبدأ النمو 💧', '#38bdf8');
+        } else {
+          spawnWorldText(wx, wy, 'سُقيت 💧', '#38bdf8');
+        }
+      } else if (selectedTool === 'seed_active' && plot.status === 'tilled') {
+        const cr = CROPS[activeSeedId];
+        const reqLv = getSeedRequiredLevel(activeSeedId);
+        if ((state.level || 1) < reqLv) {
+          showToast(`🔒 تحتاج إلى المستوى ${reqLv} لزراعة ${cr ? cr.name : 'هذه البذرة'}!`);
+          return;
+        }
+        if (!cr || (state.seeds[activeSeedId] || 0) <= 0) {
+          showToast('لا تملك بذوراً من هذا النوع! اشترِ من سارة في القرية.');
+          return;
+        }
+        state.seeds[activeSeedId] -= 1;
+        plot.status = 'planted';
+        plot.crop = activeSeedId;
+        plot.plantedAt = 0;
+        plot.watered = false;
+        plot.growDuration = Math.max(3, Math.round(cr.growSec * Math.max(0.4, 1 - (state.farmLevel - 1) * 0.1)));
+        spawnWorldText(wx, wy, `زُرعت ${cr.emoji} — اسقها بالماء!`, '#38bdf8');
+        playPlantSound();
+      }
+      saveGame();
+      renderHud();
+    }
+
+    function interactFishingPond() {
+      if ((state.tools.rod || 0) <= 0) {
+        showToast('🎣 لا تملك سنارة صيد! اشترِ واحدة من فارس في القرية.');
+        return;
+      }
+      if (!useToolDurability('rod') || !consumeEnergy(4)) return;
+      const caught = rollFish();
+      state.inventory[caught.id] = (state.inventory[caught.id] || 0) + 1;
+      const rInfo = RARITY_LABELS[caught.rarity] || RARITY_LABELS.common;
+      gainXp(12, 16 * TILE, 10.5 * TILE);
+      spawnWorldText(16 * TILE, 10.5 * TILE, `+1 ${caught.emoji} ${caught.name}`, rInfo.color);
+      showToast(`🎣 اصطدت: ${caught.name} [${rInfo.ar}]!`);
+      playFishSound();
+      saveGame(); renderHud();
+    }
+
+    function interactResource(node) {
+      if (Date.now() < node.respawnAt) {
+        showToast(`⏳ يتجدد خلال ${Math.ceil((node.respawnAt - Date.now()) / 1000)}ث`); return;
+      }
+      if (!useToolDurability('pickaxe') || !consumeEnergy(3)) return;
+      const isTree = node.mineralId === 'wood';
+      const dropped = isTree ? MINERALS.find(x => x.id === 'wood') : rollOreDrop();
+      state.inventory[dropped.id] = (state.inventory[dropped.id] || 0) + 1;
+      const respawnMult = Math.max(0.4, 1 - (state.farmLevel - 1) * 0.1);
+      node.respawnAt = Date.now() + dropped.respawn * respawnMult * 1000;
+      const rInfo = RARITY_LABELS[dropped.rarity] || RARITY_LABELS.common;
+      gainXp(isTree ? 8 : 14, node.x, node.y - 24);
+      updateQuestProgress('gather');
+      spawnWorldText(node.x, node.y - 12, `+1 ${dropped.name} (${rInfo.ar})`, rInfo.color);
+      showToast(`⛏️ استخرجت: ${dropped.name} [${rInfo.ar}]`);
+      playMineSound(isTree);
+      saveGame(); renderHud();
+    }
+
+    function eatSnack() {
+      if ((Date.now() - lastSnackTime) / 1000 < 10) { showToast('انتظر قليلاً قبل كبسولة طاقة أخرى!'); return; }
+      lastSnackTime = Date.now(); state.energy = Math.min(state.maxEnergy, state.energy + 25);
+      spawnWorldText(player.x, player.y - 28, '+25 ⚡', '#4ade80'); saveGame(); renderHud();
+    }
+
+    function buyEnergyRefill(mode = 'full') {
+      if (!state) return;
+      if (mode === 'full') {
+        const cost = 250;
+        if (state.gold < cost) { showToast('تحتاج 250 GOLD لشحن الطاقة بالكامل!'); return; }
+        state.gold -= cost;
+        state.energy = state.maxEnergy;
+        addTx('شحن طاقة كامل', `-${cost} GOLD`);
+        spawnWorldText(player.x, player.y - 30, '⚡ طاقة كاملة!', '#4ade80');
+        showToast('⚡ تم شحن طاقتك إلى الحد الأقصى!');
+      } else {
+        const cost = 0.05;
+        if ((state.usd || 0) < cost) { showToast('تحتاج 0.05$ لشحن +50 طاقة!'); return; }
+        state.usd = Number((state.usd - cost).toFixed(3));
+        state.energy = Math.min(state.maxEnergy, state.energy + 50);
+        addTx('شحن طاقة +50', `-${cost}$`);
+        spawnWorldText(player.x, player.y - 30, '+50 ⚡', '#38bdf8');
+        showToast('⚡ تمت إضافة +50 طاقة!');
+      }
+      playCoinSound();
+      saveGame();
+      renderHud();
+    }
+
+    function buyLandPass() {
+      if (!state) return;
+      if (state.hasLandPass) { showToast('✅ بطاقة LandPass مفعّلة بالفعل!'); return; }
+      const priceUsd = 0.50;
+      if ((state.usd || 0) < priceUsd) {
+        showToast('💵 تحتاج 0.50$ لشراء بطاقة LandPass! حوّل GOLD في المحفظة.');
+        return;
+      }
+      state.usd = Number((state.usd - priceUsd).toFixed(3));
+      state.hasLandPass = true;
+      if (!Array.isArray(state.landPassQuests) || !state.landPassQuests.length) {
+        state.landPassQuests = [
+          { id: 'lp_1', npc: 'بطاقة LandPass', title: 'حصاد النخبة', desc: 'احصد 5 محاصيل من مزرعتك', type: 'harvest', goal: 5, rewardGold: 350, rewardPxl: 6, rewardUsd: 0.05, rewardXp: 120 },
+          { id: 'lp_2', npc: 'بطاقة LandPass', title: 'تنقيب عميق', desc: 'اجمع 5 موارد أو معادن', type: 'gather', goal: 5, rewardGold: 420, rewardPxl: 8, rewardUsd: 0.06, rewardXp: 140 },
+          { id: 'lp_3', npc: 'بطاقة LandPass', title: 'صهر متقدم', desc: 'اصهر 3 معادن في الفرن', type: 'smelt', goal: 3, rewardGold: 500, rewardPxl: 10, rewardUsd: 0.08, rewardXp: 180 }
+        ];
+      }
+      addTx('شراء بطاقة LandPass', '-0.50$');
+      pushNotif('🎟️ تم تفعيل LandPass! مهام حصرية أصبحت متاحة.');
+      playHarvestSound();
+      saveGame();
+      renderHud();
+      renderQuests();
+    }
+    const canvas = document.getElementById('world-canvas');
+    const ctx = canvas ? canvas.getContext('2d') : null;
+    let viewW = window.innerWidth || 800;
+    let viewH = window.innerHeight || 600;
+    let scale = 1;
+    let camX = 0;
+    let camY = 0;
+
+    function resizeCanvas() {
+      if (!canvas || !ctx) return;
+      viewW = window.innerWidth || 800;
+      viewH = window.innerHeight || 600;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(viewW * dpr));
+      canvas.height = Math.max(1, Math.floor(viewH * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      scale = Math.max(0.75, Math.min(1.5, Math.min(viewW / 960, viewH / 640)));
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function drawSpaceStationHouse(c, npc) {
+      if (npc.houseX === undefined || npc.houseY === undefined) return;
+      const hx = npc.houseX, hy = npc.houseY;
+      c.save();
+      c.fillStyle = '#fef3c7';
+      c.fillRect(hx, hy + 22, 74, 46);
+      c.strokeStyle = '#3b2210';
+      c.lineWidth = 3;
+      c.strokeRect(hx, hy + 22, 74, 46);
+
+      c.fillStyle = npc.roofColor || '#d97706';
+      c.fillRect(hx - 6, hy, 86, 24);
+      c.strokeRect(hx - 6, hy, 86, 24);
+
+      c.fillStyle = '#0284c7';
+      c.fillRect(hx + 28, hy + 38, 18, 30);
+      c.strokeRect(hx + 28, hy + 38, 18, 30);
+
+      if (npc.houseName) {
+        c.fillStyle = '#451a03';
+        c.fillRect(hx - 8, hy - 20, 90, 18);
+        c.font = 'bold 10px Cairo';
+        c.textAlign = 'center';
+        c.fillStyle = '#fef3c7';
+        c.fillText(npc.houseName, hx + 37, hy - 7);
+      }
+      c.restore();
+    }
+
+    function drawPixelCharacter(c, x, y, app, scaleFactor = 1, bob = 0) {
+      const a = app || { skin: '#fde0b8', hair: '#38bdf8', shirt: '#3b82f6', pants: '#1e3a8a', accessory: 'hat' };
+      c.save(); c.translate(x, y - bob); c.scale(scaleFactor, scaleFactor);
+      c.fillStyle = a.pants; c.fillRect(-9, 6, 8, 12); c.fillRect(1, 6, 8, 12);
+      c.fillStyle = '#0f172a'; c.fillRect(-10, 15, 9, 4); c.fillRect(1, 15, 9, 4);
+      c.fillStyle = a.shirt; c.fillRect(-11, -8, 22, 16);
+      c.fillStyle = a.skin; c.fillRect(-15, -6, 4, 12); c.fillRect(11, -6, 4, 12);
+      c.fillStyle = a.skin; c.fillRect(-10, -24, 20, 16);
+      c.fillStyle = a.hair; c.fillRect(-11, -27, 22, 7);
+      c.fillStyle = '#0f172a'; c.fillRect(-6, -17, 3, 4); c.fillRect(3, -17, 3, 4);
+      if (a.accessory === 'hat') {
+        c.fillStyle = '#facc15'; c.fillRect(-15, -30, 30, 4); c.fillRect(-8, -36, 16, 6);
+      } else if (a.accessory === 'crown') {
+        c.fillStyle = '#fbbf24'; c.fillRect(-10, -35, 20, 7);
+      } else if (a.accessory === 'glasses') {
+        c.fillStyle = '#38bdf8'; c.fillRect(-8, -18, 6, 5); c.fillRect(2, -18, 6, 5);
+      } else if (a.accessory === 'scarf') {
+        c.fillStyle = '#ef4444'; c.fillRect(-11, -8, 22, 4);
+      }
+      c.restore();
+    }
+
+    window.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
+    window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+    const dirMap = { up: 'arrowup', down: 'arrowdown', left: 'arrowleft', right: 'arrowright' };
+    document.querySelectorAll('.dpad-btn').forEach(btn => {
+      const k = dirMap[btn.dataset.dir];
+      btn.addEventListener('touchstart', e => { e.preventDefault(); keys[k] = true; });
+      btn.addEventListener('touchend', e => { e.preventDefault(); keys[k] = false; });
+    });
+
+    canvas.addEventListener('pointerdown', e => {
+      if (!state) return;
+      const rect = canvas.getBoundingClientRect();
+      const wx = (e.clientX - rect.left) / scale + camX;
+      const wy = (e.clientY - rect.top) / scale + camY;
+
+      // وضع نقل العناصر داخل المزرعة (أشجار / مناجم / بركة الصيد / مربعات الزراعة)
+      if (currentZone === 'farm' && moveMode) {
+        const pondX = state.pondPos ? state.pondPos.x : 16 * TILE;
+        const pondY = state.pondPos ? state.pondPos.y : 11 * TILE;
+        if (Math.hypot(wx - pondX, wy - pondY) < 66) {
+          draggedEntity = { kind: 'pond' };
+          showToast('✥ اسحب بركة الصيد إلى المكان الجديد');
+          return;
+        }
+        for (let i = 0; i < state.resourceNodes.length; i++) {
+          const n = state.resourceNodes[i];
+          if (Math.hypot(wx - n.x, wy - n.y) < 36) {
+            draggedEntity = { kind: 'node', index: i };
+            showToast('✥ اسحب العنصر إلى المكان الجديد');
+            return;
+          }
+        }
+        // فحص سحب مربع زراعي محدد
+        const origin = state.plotsOrigin || { x: 7 * TILE, y: 6 * TILE };
+        for (let i = 0; i < state.plots.length; i++) {
+          const off = (state.plotOffsets && state.plotOffsets[i]) || { dx: (i % 5) * TILE, dy: Math.floor(i / 5) * TILE };
+          const px = origin.x + off.dx;
+          const py = origin.y + off.dy;
+          if (wx >= px && wx <= px + TILE && wy >= py && wy <= py + TILE) {
+            draggedEntity = { kind: 'plot', index: i, lastX: wx, lastY: wy };
+            showToast('✥ اسحب مربع الزراعة إلى المكان الجديد');
+            return;
+          }
+        }
+      }
+
+      for (const npc of NPCS.filter(n => n.zone === currentZone)) {
+        if (Math.hypot(wx - npc.x, wy - (npc.y - 10)) < 38) { openNpcDialogue(npc); return; }
+      }
+      if (currentZone === 'farm') {
+        for (const n of state.resourceNodes) {
+          if (Math.hypot(wx - n.x, wy - n.y) < 30) { interactResource(n); return; }
+        }
+        const pondX = state.pondPos ? state.pondPos.x : 16 * TILE;
+        const pondY = state.pondPos ? state.pondPos.y : 11 * TILE;
+        if (Math.hypot(wx - pondX, wy - pondY) < 62) {
+          interactFishingPond(); return;
+        }
+        const origin = state.plotsOrigin || { x: 7 * TILE, y: 6 * TILE };
+        for (let i = 0; i < state.plots.length; i++) {
+          const off = (state.plotOffsets && state.plotOffsets[i]) || { dx: (i % 5) * TILE, dy: Math.floor(i / 5) * TILE };
+          const px = origin.x + off.dx;
+          const py = origin.y + off.dy;
+          if (wx >= px && wx <= px + TILE && wy >= py && wy <= py + TILE) {
+            interactPlot(i, px + TILE / 2, py + TILE / 2);
+            return;
+          }
+        }
+      }
+      player.targetX = Math.max(TILE, Math.min(WORLD_W - TILE, wx));
+      player.targetY = Math.max(TILE * 2, Math.min(WORLD_H - TILE, wy));
+    });
+
+    canvas.addEventListener('pointermove', e => {
+      if (!state || !draggedEntity || currentZone !== 'farm') return;
+      const rect = canvas.getBoundingClientRect();
+      const wx = Math.max(TILE * 1.8, Math.min(WORLD_W - TILE * 1.8, (e.clientX - rect.left) / scale + camX));
+      const wy = Math.max(TILE * 2.4, Math.min(WORLD_H - TILE * 1.8, (e.clientY - rect.top) / scale + camY));
+      if (draggedEntity.kind === 'pond') {
+        state.pondPos = { x: wx, y: wy };
+      } else if (draggedEntity.kind === 'node') {
+        const node = state.resourceNodes[draggedEntity.index];
+        if (node) { node.x = wx; node.y = wy; }
+      } else if (draggedEntity.kind === 'plot') {
+        const origin = state.plotsOrigin || { x: 7 * TILE, y: 6 * TILE };
+        if (!state.plotOffsets) {
+          state.plotOffsets = Array.from({ length: 20 }, (_, idx) => ({ dx: (idx % 5) * TILE, dy: Math.floor(idx / 5) * TILE }));
+        }
+        const dx = wx - draggedEntity.lastX;
+        const dy = wy - draggedEntity.lastY;
+        const curOff = state.plotOffsets[draggedEntity.index] || { dx: 0, dy: 0 };
+        state.plotOffsets[draggedEntity.index] = {
+          dx: Math.max(-origin.x + TILE * 1.5, Math.min(WORLD_W - origin.x - TILE * 2.5, curOff.dx + dx)),
+          dy: Math.max(-origin.y + TILE * 2.2, Math.min(WORLD_H - origin.y - TILE * 2.2, curOff.dy + dy))
+        };
+        draggedEntity.lastX = wx;
+        draggedEntity.lastY = wy;
+      }
+    });
+
+    canvas.addEventListener('pointerup', () => {
+      if (draggedEntity) {
+        draggedEntity = null;
+        saveGame();
+        showToast('✅ تم حفظ الموقع الجديد داخل المزرعة');
+      }
+    });
+
+    function drawWorld(dt, now) {
+      ctx.fillStyle = '#1d4f2b';
+      ctx.fillRect(0, 0, viewW, viewH);
+      if (!state) return;
+
+      let vx = 0, vy = 0;
+      if (keys['arrowup'] || keys['w']) vy -= 1;
+      if (keys['arrowdown'] || keys['s']) vy += 1;
+      if (keys['arrowleft'] || keys['a']) vx -= 1;
+      if (keys['arrowright'] || keys['d']) vx += 1;
+      if (vx !== 0 || vy !== 0) {
+        const len = Math.hypot(vx, vy);
+        player.x += (vx / len) * player.speed * dt; player.y += (vy / len) * player.speed * dt;
+        player.walkCycle += dt * 10;
+      } else if (player.targetX !== null) {
+        const dx = player.targetX - player.x, dy = player.targetY - player.y, d = Math.hypot(dx, dy);
+        if (d > 4) { player.x += (dx / d) * player.speed * dt; player.y += (dy / d) * player.speed * dt; player.walkCycle += dt * 10; }
+        else { player.targetX = null; player.targetY = null; }
+      }
+      player.x = Math.max(TILE, Math.min(WORLD_W - TILE, player.x));
+      player.y = Math.max(TILE * 2, Math.min(WORLD_H - TILE, player.y));
+
+      camX += ((player.x - (viewW / scale) / 2) - camX) * Math.min(1, dt * 8);
+      camY += ((player.y - (viewH / scale) / 2) - camY) * Math.min(1, dt * 8);
+
+      ctx.save(); ctx.scale(scale, scale); ctx.translate(-camX, -camY);
+
+      // Sunflower Land Warm Grass Background + subtle daylight cycle
+      const dayCycle = (Math.sin(now * 0.00025) + 1) * 0.5; // 0 = dusk/evening, 1 = bright day
+      ctx.fillStyle = currentZone === 'farm' ? '#4f9d47' : '#58a84c';
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+      // Subtle grass pixel tiles
+      ctx.fillStyle = currentZone === 'farm' ? '#468f3f' : '#4f9d47';
+      for (let r = 0; r < WORLD_ROWS; r++) {
+        for (let c = 0; c < WORLD_COLS; c++) {
+          if ((r + c) % 2 === 0) ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
+        }
+      }
+
+      // Soft ground texture speckles for realism
+      ctx.fillStyle = 'rgba(20, 83, 45, 0.14)';
+      for (let i = 0; i < 42; i++) {
+        const gx = ((i * 97) % (WORLD_W - 80)) + 40;
+        const gy = ((i * 61) % (WORLD_H - 80)) + 40;
+        ctx.fillRect(gx, gy, 5, 3);
+      }
+
+      // Warm wooden fence border
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(TILE, TILE * 1.4, WORLD_W - TILE * 2, WORLD_H - TILE * 2.4);
+
+      if (currentZone === 'farm') {
+        const origin = state.plotsOrigin || { x: 7 * TILE, y: 6 * TILE };
+        state.plots.forEach((plot, idx) => {
+          const off = (state.plotOffsets && state.plotOffsets[idx]) || { dx: (idx % 5) * TILE, dy: Math.floor(idx / 5) * TILE };
+          const px = origin.x + off.dx + 2, py = origin.y + off.dy + 2, sz = TILE - 4;
+          ctx.fillStyle = plot.status === 'empty' ? '#a16207' : (plot.watered ? '#451a03' : '#78350f');
+          ctx.fillRect(px, py, sz, sz);
+          ctx.strokeStyle = moveMode ? '#facc15' : (plot.watered ? '#38bdf8' : '#3b2210');
+          ctx.lineWidth = moveMode ? 3 : 2;
+          ctx.strokeRect(px, py, sz, sz);
+          if (plot.status === 'planted') {
+            const cr = CROPS[plot.crop];
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            if (!plot.watered || !plot.plantedAt) {
+              ctx.strokeStyle = '#38bdf8'; ctx.strokeRect(px + 1, py + 1, sz - 2, sz - 2);
+              ctx.font = '20px serif'; ctx.fillText(cr.sprout, px + sz / 2, py + sz / 2 - 5);
+              ctx.font = '900 11px Cairo'; ctx.fillStyle = '#38bdf8'; ctx.fillText('💧 اسقِ', px + sz / 2, py + sz - 8);
+            } else {
+              const rem = Math.max(0, Math.ceil(plot.growDuration - (Date.now() - plot.plantedAt) / 1000));
+              if (rem <= 0) {
+                ctx.strokeStyle = '#facc15'; ctx.strokeRect(px + 1, py + 1, sz - 2, sz - 2);
+                ctx.font = '26px serif'; ctx.fillText(cr.emoji, px + sz / 2, py + sz / 2);
+              } else {
+                ctx.font = '20px serif'; ctx.fillText(cr.sprout, px + sz / 2, py + sz / 2 - 4);
+                ctx.font = 'bold 10px Cairo'; ctx.fillStyle = '#fde047'; ctx.fillText(`${rem}ث`, px + sz / 2, py + sz - 8);
+              }
+            }
+          }
+        });
+
+        state.resourceNodes.forEach(n => {
+          const isTree = n.mineralId === 'wood';
+          const rem = Math.max(0, Math.ceil((n.respawnAt - Date.now()) / 1000));
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.save();
+          if (rem > 0) ctx.globalAlpha = 0.35;
+          if (isTree) {
+            // Pixel Space Tree
+            ctx.fillStyle = '#78350f'; ctx.fillRect(n.x - 6, n.y - 4, 12, 22);
+            ctx.fillStyle = '#059669'; ctx.fillRect(n.x - 20, n.y - 28, 40, 26);
+            ctx.fillStyle = '#34d399'; ctx.fillRect(n.x - 14, n.y - 36, 28, 12);
+          } else {
+            // Pixel Ore Vein Rock
+            ctx.fillStyle = '#475569'; ctx.fillRect(n.x - 20, n.y - 14, 40, 28);
+            ctx.fillStyle = '#94a3b8'; ctx.fillRect(n.x - 16, n.y - 20, 32, 10);
+            ctx.fillStyle = '#38bdf8'; ctx.fillRect(n.x - 10, n.y - 8, 6, 6);
+            ctx.fillStyle = '#facc15'; ctx.fillRect(n.x + 6, n.y - 12, 6, 6);
+            ctx.fillStyle = '#a855f7'; ctx.fillRect(n.x + 2, n.y + 2, 7, 5);
+          }
+          ctx.restore();
+          ctx.font = 'bold 10px Cairo';
+          ctx.fillStyle = '#fef3c7';
+          ctx.fillText(rem > 0 ? `⏳ ${rem}ث` : (isTree ? '🌳 شجرة' : '⛏️ منجم'), n.x, n.y + 28);
+        });
+        // Fishing Pond in Farm with realistic ripples
+        const px = state.pondPos ? state.pondPos.x : 16 * TILE;
+        const py = state.pondPos ? state.pondPos.y : 11 * TILE;
+        ctx.beginPath(); ctx.ellipse(px, py + 5, 66, 44, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.28)'; ctx.fill();
+        ctx.beginPath(); ctx.ellipse(px, py, 64, 42, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#0ea5e9'; ctx.fill();
+        ctx.lineWidth = moveMode ? 5 : 4; ctx.strokeStyle = moveMode ? '#facc15' : '#854d0e'; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(px, py, 46 + Math.sin(now * 0.003) * 3, 28 + Math.cos(now * 0.003) * 2, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.35)'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(px - 12, py - 8, 22 + Math.sin(now * 0.004) * 3, 10, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(224,242,254,0.45)'; ctx.fill();
+        ctx.font = 'bold 13px Cairo'; ctx.textAlign = 'center'; ctx.fillStyle = '#fef3c7';
+        ctx.fillText(moveMode ? '✥ بركة الصيد' : '🎣 بركة الصيد', px, py + 58);
+      } else {
+        const cx = WORLD_W / 2, cy = WORLD_H / 2;
+
+        // Crossed cobblestone paths
+        ctx.fillStyle = '#d6b37c';
+        ctx.fillRect(cx - 44, TILE * 2, 88, WORLD_H - TILE * 4);
+        ctx.fillRect(TILE * 2, cy - 38, WORLD_W - TILE * 4, 76);
+
+        ctx.fillStyle = '#b68e52';
+        for (let gx = TILE * 2; gx < WORLD_W - TILE * 2; gx += 24) {
+          ctx.fillRect(gx, cy - 38, 2, 76);
+        }
+        for (let gy = TILE * 2; gy < WORLD_H - TILE * 2; gy += 24) {
+          ctx.fillRect(cx - 44, gy, 88, 2);
+        }
+
+        // Outer plaza stone ring
+        ctx.beginPath(); ctx.arc(cx, cy, 142, 0, Math.PI * 2);
+        ctx.fillStyle = '#b68e52'; ctx.fill();
+        ctx.lineWidth = 5; ctx.strokeStyle = '#451a03'; ctx.stroke();
+
+        // Inner plaza ring
+        ctx.beginPath(); ctx.arc(cx, cy, 118, 0, Math.PI * 2);
+        ctx.fillStyle = '#e7d3a3'; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = '#92400e'; ctx.stroke();
+
+        // Decorative flowerbeds around plaza
+        const flowerSpots = [
+          [cx - 175, cy - 95], [cx + 175, cy - 95],
+          [cx - 175, cy + 95], [cx + 175, cy + 95]
+        ];
+        flowerSpots.forEach(([fx, fy], idx) => {
+          ctx.fillStyle = '#3f6212';
+          ctx.fillRect(fx - 18, fy - 12, 36, 24);
+          ctx.fillStyle = idx % 2 === 0 ? '#facc15' : '#fb7185';
+          ctx.fillRect(fx - 12, fy - 6, 6, 6);
+          ctx.fillRect(fx + 6, fy - 4, 6, 6);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillRect(fx - 2, fy + 2, 6, 6);
+        });
+
+        // Terravilla Fountain with animated water rings
+        ctx.beginPath(); ctx.arc(cx, cy, 52, 0, Math.PI * 2);
+        ctx.fillStyle = '#64748b'; ctx.fill();
+        ctx.lineWidth = 4; ctx.strokeStyle = '#1e293b'; ctx.stroke();
+
+        ctx.beginPath(); ctx.arc(cx, cy, 38 + Math.sin(now * 0.005) * 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#0284c7'; ctx.fill();
+
+        ctx.beginPath(); ctx.arc(cx, cy, 22 + Math.cos(now * 0.006) * 2, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8'; ctx.fill();
+
+        ctx.beginPath(); ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+        ctx.fillStyle = '#f0f9ff'; ctx.fill();
+
+        // Plaza welcome sign
+        ctx.fillStyle = '#451a03';
+        ctx.fillRect(cx - 74, cy + 62, 148, 22);
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2;
+        ctx.strokeRect(cx - 74, cy + 62, 148, 22);
+        ctx.font = 'bold 11px Cairo'; ctx.textAlign = 'center'; ctx.fillStyle = '#fef3c7';
+        ctx.fillText('LOBBY', cx, cy + 77);
+
+        Object.values(onlinePlayers).forEach(op => {
+          if (op.username === state.username || op.zone !== 'lobby') return;
+          drawPixelCharacter(ctx, op.x, op.y, op.appearance, 1, 0);
+          ctx.font = 'bold 10px Cairo'; ctx.textAlign = 'center'; ctx.fillStyle = '#fde047';
+          ctx.fillText(`@${op.username}`, op.x, op.y - 38);
+        });
+      }
+
+      NPCS.filter(n => n.zone === currentZone).forEach((npc, i) => {
+        drawSpaceStationHouse(ctx, npc);
+        ctx.beginPath(); ctx.ellipse(npc.x, npc.y + 18, 14, 5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.32)'; ctx.fill();
+        drawPixelCharacter(ctx, npc.x, npc.y, npc.app, 1.0, Math.sin(now * 0.004 + i) * 1.5);
+        ctx.font = 'bold 11px Cairo'; ctx.textAlign = 'center';
+        const tw = ctx.measureText(npc.name).width + 12;
+        ctx.fillStyle = 'rgba(15,23,42,0.9)'; ctx.fillRect(npc.x - tw / 2, npc.y + 22, tw, 16);
+        ctx.fillStyle = '#facc15'; ctx.fillText(npc.name, npc.x, npc.y + 30);
+      });
+
+      const pBob = Math.abs(Math.sin(player.walkCycle)) * 3.5;
+      ctx.beginPath(); ctx.ellipse(player.x, player.y + 19, 15, 5.5, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.36)'; ctx.fill();
+      drawPixelCharacter(ctx, player.x, player.y, state.appearance, 1.05, pBob);
+      ctx.font = 'bold 11px Cairo'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#38bdf8'; ctx.fillText(`@${state.username}`, player.x, player.y - 42 - pBob);
+
+      // Realistic watering rain effect
+      if (rainTimer > 0) {
+        rainTimer = Math.max(0, rainTimer - dt);
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.65)';
+        ctx.lineWidth = 1.5;
+        rainDrops.forEach(d => {
+          d.y += d.speed * dt;
+          d.x -= d.speed * 0.12 * dt;
+          if (d.y > WORLD_H) { d.y = TILE; d.x = Math.random() * WORLD_W; }
+          if (d.x < 0) d.x = WORLD_W;
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x - 3, d.y + 11);
+          ctx.stroke();
+        });
+      }
+
+      // Subtle atmospheric daylight/dusk tint
+      const duskAlpha = (1 - dayCycle) * 0.16;
+      if (duskAlpha > 0.01) {
+        ctx.fillStyle = `rgba(15, 23, 42, ${duskAlpha.toFixed(3)})`;
+        ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      }
+
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i]; ft.y -= 36 * dt; ft.life -= dt;
+        if (ft.life <= 0) { floatingTexts.splice(i, 1); continue; }
+        ctx.save(); ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+        ctx.font = '900 14px Cairo'; ctx.textAlign = 'center';
+        ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y); ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function toggleMoveMode() {
+      moveMode = !moveMode;
+      draggedEntity = null;
+      const btn = document.getElementById('btn-move-mode');
+      if (btn) {
+        btn.className = moveMode
+          ? 'pixel-btn pixel-btn-gold px-3 py-1.5 text-xs flex items-center gap-1 shrink-0 tool-active'
+          : 'pixel-btn pixel-btn-blue px-3 py-1.5 text-xs flex items-center gap-1 shrink-0';
+      }
+      showToast(moveMode ? '✥ وضع النقل مفعّل: اسحب الأشجار أو المناجم أو البركة' : 'تم إيقاف وضع النقل');
+    }
+
+    // =========================================================================
+    // DIALOGUES, MODALS, INVENTORY, WALLET, PLAYTIME, CHAT, TEAMS, GIFTS
+    // =========================================================================
+    function openNpcDialogue(npc) {
+      activeDialogue = { npc, lineIdx: 0 };
+      const modal = document.getElementById('dialogue-modal');
+      modal.classList.remove('hidden');
+      const dc = document.getElementById('dlg-avatar-canvas').getContext('2d');
+      dc.clearRect(0, 0, 56, 56); drawPixelCharacter(dc, 28, 42, npc.app, 1, 0);
+      document.getElementById('dlg-name').textContent = npc.name;
+      document.getElementById('dlg-role').textContent = npc.role;
+      document.getElementById('dlg-text').textContent = npc.lines[0];
+      document.getElementById('dlg-step').textContent = `1/${npc.lines.length}`;
+      const ab = document.getElementById('dlg-action-btn');
+      if (npc.actionLabel) { ab.classList.remove('hidden'); ab.textContent = npc.actionLabel; ab.onclick = npc.action; }
+      else ab.classList.add('hidden');
+    }
+    function nextDialogueLine() {
+      if (!activeDialogue) return;
+      if (activeDialogue.lineIdx < activeDialogue.npc.lines.length - 1) {
+        activeDialogue.lineIdx++;
+        document.getElementById('dlg-text').textContent = activeDialogue.npc.lines[activeDialogue.lineIdx];
+        document.getElementById('dlg-step').textContent = `${activeDialogue.lineIdx + 1}/${activeDialogue.npc.lines.length}`;
+      } else closeDialogue();
+    }
+    function closeDialogue() { activeDialogue = null; document.getElementById('dialogue-modal').classList.add('hidden'); }
+
+    function switchZone(zone) {
+      currentZone = zone; player.x = 11 * TILE; player.y = 7.5 * TILE; player.targetX = null; player.targetY = null;
+      document.getElementById('btn-zone-farm').className = zone === 'farm' ? 'pixel-btn pixel-btn-gold px-3 py-1.5 text-xs' : 'pixel-btn pixel-btn-neutral px-3 py-1.5 text-xs';
+      document.getElementById('btn-zone-lobby').className = zone === 'lobby' ? 'pixel-btn pixel-btn-gold px-3 py-1.5 text-xs' : 'pixel-btn pixel-btn-neutral px-3 py-1.5 text-xs';
+      const hintEl = document.getElementById('world-hint');
+      if (hintEl) hintEl.textContent = zone === 'farm' ? '🪐 مزرعتك الفضائية • للشراء اذهب إلى اللوبي الفضائي (البائعون)' : '🚀 اللوبي الفضائي • تحدث مع سارة / فارس / سامي / طارق للشراء!';
+      document.getElementById('game-toolbar').style.display = zone === 'farm' ? '' : 'none';
+      cloudUpdatePresence();
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      playModalSound(true);
+      if (id === 'seed-vendor-modal') renderSeedVendor();
+      if (id === 'tools-vendor-modal') renderToolsVendor();
+      if (id === 'furnace-vendor-modal') renderFurnaceVendor();
+      if (id === 'land-vendor-modal') renderLandVendor();
+      if (id === 'upgrade-vendor-modal') renderUpgradeVendor();
+      if (id === 'inventory-modal') renderInventory();
+      if (id === 'quests-modal') renderQuests();
+      if (id === 'playtime-modal') renderPlaytime();
+      if (id === 'wallet-modal') renderWallet();
+      if (id === 'notifications-modal') renderNotifications();
+      if (id === 'customizer-modal') { tempAppearance = { ...state.appearance }; renderCustomizer(); }
+      if (id === 'teams-modal') renderTeams();
+    }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); playModalSound(false); }
+
+    function renderInventory() {
+      const ownedMetals = MINERALS.filter(m => (state.inventory[m.id] || 0) > 0);
+      const mHtml = (ownedMetals.length ? ownedMetals : MINERALS.slice(0, 6)).map(m => {
+        const cnt = state.inventory[m.id] || 0;
+        const rInfo = RARITY_LABELS[m.rarity] || RARITY_LABELS.common;
+        return `<div class="pixel-card p-3 text-center bg-slate-900 text-white border-amber-500/70">
+          <div class="flex justify-center">${getMineralSvg(m, 44)}</div>
+          <div class="text-xs font-black mt-1 text-amber-200">${m.name}</div>
+          <div class="text-[11px] font-extrabold" style="color:${rInfo.color}">${rInfo.ar}</div>
+          <div class="text-sm font-black text-cyan-300">×${cnt}</div>
+          ${cnt > 0 ? `<div class="flex gap-1 justify-center mt-1.5">
+            <button onclick="window.sellInvItem('${m.id}',${m.value},0,1)" class="pixel-btn pixel-btn-gold px-2 py-0.5 text-[11px]">بيع 1 (${m.value}🪙)</button>
+            <button onclick="window.sellInvItem('${m.id}',${m.value},0,${cnt})" class="pixel-btn pixel-btn-green px-2 py-0.5 text-[11px]">الكل</button>
+          </div>` : ''}
+        </div>`;
+      }).join('');
+
+      const fHtml = FISH_POOL.filter(f => (state.inventory[f.id] || 0) > 0).map(f => {
+        const cnt = state.inventory[f.id];
+        return `<div class="pixel-card p-3 text-center bg-slate-900 text-white border-sky-500/70">
+          <div class="text-3xl">${f.emoji}</div>
+          <div class="text-xs font-black text-sky-200 mt-1">${f.name}</div>
+          <div class="text-sm font-black text-cyan-300">×${cnt}</div>
+          <button onclick="window.sellInvItem('${f.id}',${f.value},0,1)" class="pixel-btn pixel-btn-gold mt-1.5 px-2.5 py-1 text-[11px]">بيع (${f.value}🪙)</button>
+        </div>`;
+      }).join('');
+
+      const cHtml = Object.keys(state.inventory).filter(k => CROPS[k] && state.inventory[k] > 0).map(k => {
+        const cr = CROPS[k], cnt = state.inventory[k];
+        return `<div class="pixel-card p-3 text-center bg-slate-900 text-white border-emerald-500/70">
+          <div class="text-3xl">${cr.emoji}</div>
+          <div class="text-xs font-black text-emerald-200 mt-1">${cr.name}</div>
+          <div class="text-sm font-black text-amber-300">×${cnt}</div>
+          <div class="flex gap-1 justify-center mt-1.5">
+            <button onclick="window.sellInvItem('${k}',${cr.sellGold},${cr.sellPxl},1)" class="pixel-btn pixel-btn-gold px-2 py-0.5 text-[11px]">بيع (${cr.sellGold}🪙)</button>
+            <button onclick="window.sellInvItem('${k}',${cr.sellGold},${cr.sellPxl},${cnt})" class="pixel-btn pixel-btn-green px-2 py-0.5 text-[11px]">الكل</button>
+          </div>
+        </div>`;
+      }).join('');
+
+      const toolsHtml = TOOLS_SHOP.map(t => {
+        const cur = state.tools[t.id] || 0;
+        const max = state.toolsMax[t.id] || t.maxDur;
+        const refund = Math.max(5, Math.floor(t.cost * 0.45));
+        return `<div class="pixel-card p-3 flex items-center justify-between gap-2 bg-slate-900 text-white border-amber-500/60">
+          <div class="flex items-center gap-2.5">
+            <span class="text-3xl">${t.emoji}</span>
+            <div>
+              <div class="text-sm font-black text-amber-200">${t.name}</div>
+              <div class="text-xs font-bold text-emerald-300">المتانة: ${cur}/${max}</div>
+            </div>
+          </div>
+          <button onclick="window.sellTool('${t.id}',${refund})" ${cur <= 0 ? 'disabled' : ''} class="pixel-btn pixel-btn-amber px-3 py-1.5 text-xs">بيع الأداة (+${refund}🪙)</button>
+        </div>`;
+      }).join('');
+
+      document.getElementById('inventory-content').innerHTML = `
+        <div class="text-sm font-black text-amber-200 bg-slate-900/90 px-3 py-1.5 rounded-lg border border-emerald-500/50">🌿 بيع النباتات والمحاصيل:</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">${cHtml || '<div class="col-span-full text-sm font-bold text-amber-100 bg-slate-900/70 p-3 rounded-lg">لا توجد نباتات محصودة للبيع حالياً</div>'}</div>
+
+        <div class="text-sm font-black text-sky-200 bg-slate-900/90 px-3 py-1.5 rounded-lg border border-sky-500/50">🎣 بيع الأسماك:</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">${fHtml || '<div class="col-span-full text-sm font-bold text-amber-100 bg-slate-900/70 p-3 rounded-lg">لا توجد أسماك للبيع حالياً</div>'}</div>
+
+        <div class="text-sm font-black text-amber-200 bg-slate-900/90 px-3 py-1.5 rounded-lg border border-amber-500/50">⛏️ بيع المعادن والخامات:</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">${mHtml}</div>
+
+        <div class="text-sm font-black text-orange-200 bg-slate-900/90 px-3 py-1.5 rounded-lg border border-orange-500/50">🛠️ بيع الأدوات:</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${toolsHtml}</div>
+      `;
+    }
+
+    function sellInvItem(k, g, p, qty = 1) {
+      const cur = state.inventory[k] || 0;
+      if (cur <= 0) return;
+      const count = Math.min(cur, qty);
+      state.inventory[k] = cur - count;
+      state.gold += g * count;
+      state.pxl += p * count;
+      addTx(`بيع ×${count}`, `+${g * count} GOLD`);
+      showToast(`💰 تم البيع: +${g * count} GOLD`);
+      playCoinSound(); saveGame(); renderHud(); renderInventory();
+    }
+
+    function sellTool(toolId, refund) {
+      if ((state.tools[toolId] || 0) <= 0) return;
+      state.tools[toolId] = 0;
+      state.gold += refund;
+      addTx(`بيع أداة ${toolId}`, `+${refund} GOLD`);
+      showToast(`🛠️ تم بيع الأداة مقابل +${refund} GOLD`);
+      saveGame(); renderHud(); renderInventory();
+    }
+
+    function renderQuests() {
+      const passBanner = state.hasLandPass
+        ? `<div class="pixel-card p-3 bg-emerald-950/90 border-emerald-400 flex items-center justify-between">
+            <div><b class="text-emerald-300 text-sm">🎟️ بطاقة LandPass مفعّلة</b><div class="text-xs text-emerald-100">مهام حصرية بمكافآت مضاعفة</div></div>
+            <span class="px-2.5 py-1 rounded bg-emerald-500 text-slate-950 text-xs font-black">نشط</span>
+          </div>`
+        : `<div class="pixel-card p-3 bg-slate-900 border-amber-400 flex flex-wrap items-center justify-between gap-2">
+            <div><b class="text-amber-300 text-sm">🎟️ بطاقة LandPass الحصرية</b><div class="text-xs text-amber-100">افتح مهام يومية إضافية بذهب وPXL و$ أكثر</div></div>
+            <button onclick="window.buyLandPass()" class="pixel-btn pixel-btn-gold px-3 py-1.5 text-xs">شراء LandPass (0.50$)</button>
+          </div>`;
+
+      const normalHtml = state.quests.map((q, i) => {
+        const done = q.progress >= q.goal;
+        return `<div class="pixel-card p-3 flex justify-between items-center gap-2 bg-slate-900 text-amber-50"><div><div class="text-[11px] text-amber-300 font-black">${q.npc}</div><b class="text-sm text-white">${q.title}</b><div class="text-xs font-bold text-amber-100">${q.desc} (${q.progress}/${q.goal})</div></div><button onclick="window.claimQuest(${i})" ${!done ? 'disabled' : ''} class="pixel-btn ${done ? 'pixel-btn-green' : 'pixel-btn-neutral'} px-3 py-1 text-xs">${done ? 'استلام' : 'جارٍ'}</button></div>`;
+      }).join('');
+
+      const lpHtml = state.hasLandPass && Array.isArray(state.landPassQuests)
+        ? `<div class="text-xs font-black text-emerald-300 mt-1">🎟️ مهام LandPass اليومية:</div>` + state.landPassQuests.map((q, i) => {
+            const done = q.progress >= q.goal;
+            return `<div class="pixel-card p-3 flex justify-between items-center gap-2 bg-emerald-950/60 border-emerald-500 text-amber-50"><div><div class="text-[11px] text-emerald-300 font-black">LandPass VIP</div><b class="text-sm text-white">${q.title}</b><div class="text-xs font-bold text-emerald-100">${q.desc} (${q.progress}/${q.goal}) • +${q.rewardGold}🪙 +${q.rewardUsd}$</div></div><button onclick="window.claimLandPassQuest(${i})" ${!done ? 'disabled' : ''} class="pixel-btn ${done ? 'pixel-btn-green' : 'pixel-btn-neutral'} px-3 py-1 text-xs">${done ? 'استلام' : 'جارٍ'}</button></div>`;
+          }).join('')
+        : '';
+
+      document.getElementById('quests-content').innerHTML = passBanner + normalHtml + lpHtml;
+    }
+    function claimQuest(idx) {
+      const q = state.quests[idx]; if (!q || q.progress < q.goal) return;
+      state.gold += q.rewardGold; state.pxl += q.rewardPxl; state.usd = Number((state.usd + q.rewardUsd).toFixed(3));
+      gainXp(q.rewardXp); addTx(`مهمة: ${q.title}`, `+${q.rewardGold}G +${q.rewardUsd}$`);
+      state.quests[idx] = { ...QUEST_TEMPLATES[Math.floor(Math.random() * QUEST_TEMPLATES.length)], progress: 0 };
+      saveGame(); renderHud(); renderQuests();
+    }
+    function claimLandPassQuest(idx) {
+      if (!state.hasLandPass || !Array.isArray(state.landPassQuests)) return;
+      const q = state.landPassQuests[idx]; if (!q || q.progress < q.goal) return;
+      state.gold += q.rewardGold; state.pxl += q.rewardPxl; state.usd = Number((state.usd + q.rewardUsd).toFixed(3));
+      gainXp(q.rewardXp); addTx(`LandPass: ${q.title}`, `+${q.rewardGold}G +${q.rewardUsd}$`);
+      q.progress = 0;
+      saveGame(); renderHud(); renderQuests();
+    }
+
+    function renderPlaytime() {
+      const mins = Math.floor(state.playtimeSec / 60);
+      document.getElementById('playtime-content').innerHTML = PLAYTIME_MILESTONES.map(m => {
+        const claimed = state.claimedPlaytime.includes(m.id);
+        const ready = mins >= m.minutes && !claimed;
+        return `<div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50"><div><b class="text-sm text-purple-300">${m.label}</b><div class="text-xs font-bold text-amber-100">+${m.gold}🪙 +${m.pxl}💎 +${m.usd}$</div></div><button onclick="window.claimPlaytime('${m.id}')" ${!ready ? 'disabled' : ''} class="pixel-btn ${claimed ? 'pixel-btn-neutral' : ready ? 'pixel-btn-green' : 'pixel-btn-neutral'} px-3 py-1 text-xs">${claimed ? 'تم ✔' : ready ? 'استلام!' : `${m.minutes - mins}د متبقية`}</button></div>`;
+      }).join('');
+    }
+    function claimPlaytime(id) {
+      const m = PLAYTIME_MILESTONES.find(x => x.id === id); if (!m || state.claimedPlaytime.includes(id)) return;
+      state.claimedPlaytime.push(id); state.gold += m.gold; state.pxl += m.pxl; state.usd = Number((state.usd + m.usd).toFixed(3));
+      addTx(`جائزة وقت لعب: ${m.label}`, `+${m.gold}G +${m.usd}$`); saveGame(); renderHud(); renderPlaytime();
+    }
+
+    function renderNotifications() {
+      state.notifications.forEach(n => n.read = true);
+      document.getElementById('notifications-content').innerHTML = state.notifications.map(n => `<div class="pixel-card p-2.5 flex justify-between gap-2 bg-slate-900 text-amber-100"><span>${n.msg}</span><span class="text-amber-300 shrink-0">${n.time}</span></div>`).join('');
+      renderBadges();
+    }
+
+    function convertGoldToUsd() {
+      if (state.gold < 1000) { showToast('تحتاج 1,000 GOLD على الأقل للتحويل إلى 0.10$!'); return; }
+      state.gold -= 1000; state.usd = Number((state.usd + 0.10).toFixed(3));
+      addTx('تحويل إلى دولار وهمي', '-1000G ➜ +0.10$');
+      saveGame(); renderHud(); renderWallet(); showToast('💵 تم التحويل بنجاح! +0.10$ وهمي');
+    }
+
+    function renderWallet() {
+      document.getElementById('wallet-address').textContent = state.wallet;
+      document.getElementById('wallet-gold').textContent = state.gold;
+      document.getElementById('wallet-pxl').textContent = state.pxl;
+      document.getElementById('wallet-usd').textContent = `${state.usd.toFixed(2)}$`;
+      const rem = WEEK_MS - (Date.now() - (state.lastWeeklyGift || 0));
+      document.getElementById('weekly-timer-box').textContent = rem <= 0 ? '🎉 جاهزة للاستلام!' : `متبقي: ${Math.floor(rem / 86400000)} يوم`;
+      document.getElementById('btn-weekly-gift').disabled = rem > 0;
+      document.getElementById('tx-history').innerHTML = state.txs.map(t => `<div class="flex justify-between bg-slate-900 px-2 py-1 rounded border border-slate-700"><span>${t.desc}</span><b class="text-emerald-400">${t.amount}</b></div>`).join('');
+    }
+    function claimWeeklyGift() {
+      if (WEEK_MS - (Date.now() - (state.lastWeeklyGift || 0)) > 0) return;
+      state.lastWeeklyGift = Date.now(); state.gold += 500; state.pxl += 25; state.usd = Number((state.usd + 0.02).toFixed(3));
+      state.seeds.seed_5 = (state.seeds.seed_5 || 0) + 5;
+      addTx('الهدية الأسبوعية الكبرى', '+500G +25P +0.02$'); saveGame(); renderHud(); renderWallet();
+    }
+    function copyWalletAddress() {
+      const el = document.createElement('textarea'); el.value = state.wallet; document.body.appendChild(el); el.select();
+      try { document.execCommand('copy'); } catch (e) {} el.remove(); showToast('تم نسخ عنوان المحفظة!');
+    }
+
+    function renderCustomizer() {
+      const build = (id, cols, key) => {
+        document.getElementById(id).innerHTML = cols.map(c => `<button onclick="window.setTempApp('${key}','${c}')" class="swatch-btn ${tempAppearance[key] === c ? 'active' : ''}" style="background:${c};"></button>`).join('');
+      };
+      build('cust-skin', SKIN_COLORS, 'skin'); build('cust-hair', HAIR_COLORS, 'hair');
+      build('cust-shirt', SHIRT_COLORS, 'shirt'); build('cust-pants', PANTS_COLORS, 'pants');
+      const pc = document.getElementById('customizer-preview').getContext('2d');
+      pc.clearRect(0, 0, 110, 110); drawPixelCharacter(pc, 55, 76, tempAppearance, 1.7, 0);
+    }
+    function setTempApp(k, v) { tempAppearance[k] = v; renderCustomizer(); }
+    function setAccessory(acc) { tempAppearance.accessory = acc; renderCustomizer(); }
+    function saveCustomAppearance() { state.appearance = { ...tempAppearance }; saveGame(); renderHud(); closeModal('customizer-modal'); }
+
+    function renderTeams() {
+      const myTeam = memoryTeams.find(t => t.id === state.teamId);
+      let html = myTeam
+        ? `<div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50"><b class="text-amber-200">${myTeam.icon} ${myTeam.name} [${myTeam.tag}]</b><button onclick="window.leaveTeam()" class="pixel-btn pixel-btn-red px-2.5 py-1 text-xs">مغادرة</button></div>`
+        : `<div class="pixel-card p-3 flex gap-2 bg-slate-900"><input id="new-team-name" type="text" placeholder="اسم التيم" class="flex-1 px-2 py-1 rounded bg-slate-950 text-amber-100 text-xs border border-amber-500" /><button onclick="window.createTeam()" class="pixel-btn pixel-btn-green px-3 py-1 text-xs">إنشاء</button></div>`;
+      html += memoryTeams.map(t => `<div class="pixel-card p-2.5 flex justify-between items-center bg-slate-900 text-amber-50"><b class="text-amber-200">${t.icon} ${t.name} [${t.tag}]</b>${state.teamId === t.id ? '<span class="text-xs text-emerald-300 font-black">فريقك ✔</span>' : `<button onclick="window.joinTeam('${t.id}')" class="pixel-btn pixel-btn-blue px-3 py-1 text-xs">انضمام</button>`}</div>`).join('');
+      document.getElementById('teams-content').innerHTML = html;
+    }
+    function createTeam() {
+      const name = document.getElementById('new-team-name').value.trim(); if (!name) return;
+      const id = 't_' + Date.now(); memoryTeams.push({ id, name, icon: '🚀', tag: 'SPAC', points: 50, members: [state.username] });
+      state.teamId = id; saveGame(); renderHud(); renderTeams();
+    }
+    function joinTeam(id) { state.teamId = id; saveGame(); renderHud(); renderTeams(); }
+    function leaveTeam() { state.teamId = null; saveGame(); renderHud(); renderTeams(); }
+
+    async function sendGiftByUsername() {
+      const to = document.getElementById('gift-recipient').value.trim().toLowerCase();
+      const type = document.getElementById('gift-type').value;
+      const amt = Math.max(1, parseInt(document.getElementById('gift-amount').value, 10) || 1);
+      const target = await cloudGetAccount(to);
+      if (!target || to === state.username) { showToast('❌ الحساب غير موجود فعلياً!'); return; }
+      if (type === 'gold' && state.gold < amt) return;
+      if (type === 'pxl' && state.pxl < amt) return;
+      if (type === 'gold') { state.gold -= amt; target.gold += amt; }
+      else if (type === 'pxl') { state.pxl -= amt; target.pxl += amt; }
+      else { if ((state.seeds[type] || 0) < amt) return; state.seeds[type] -= amt; target.seeds[type] = (target.seeds[type] || 0) + amt; }
+      await cloudSaveAccount(target); updateQuestProgress('gift'); saveGame(); renderHud(); closeModal('gift-modal');
+      showToast(`🎀 تم إرسال الهدية إلى @${to}!`);
+    }
+
+    function toggleChat(force = false) {
+      const p = document.getElementById('chat-panel');
+      if (force) p.classList.remove('hidden'); else p.classList.toggle('hidden');
+      if (!p.classList.contains('hidden')) renderChat();
+    }
+    function switchChatTab(tab) {
+      currentChatTab = tab;
+      ['global', 'friends', 'dm'].forEach(t => document.getElementById(`chat-tab-${t}`).className = t === tab ? 'pixel-btn pixel-btn-gold px-2 py-0.5 text-[10px]' : 'pixel-btn pixel-btn-neutral px-2 py-0.5 text-[10px]');
+      document.getElementById('chat-subbar').classList.toggle('hidden', tab === 'global');
+      renderChat();
+    }
+    function handleChatSubAction() {
+      const val = document.getElementById('chat-sub-input').value.trim().toLowerCase(); if (!val) return;
+      if (currentChatTab === 'friends' && !state.friends.includes(val)) state.friends.push(val);
+      if (currentChatTab === 'dm') activeDmTarget = val;
+      renderChat();
+    }
+    function renderChat() {
+      const el = document.getElementById('chat-messages');
+      el.innerHTML = memoryGlobalChat.map(m => `<div class="bg-slate-900 border border-slate-700 rounded px-2 py-1"><b class="text-cyan-300">@${m.from}:</b> ${m.text}</div>`).join('');
+      el.scrollTop = el.scrollHeight;
+    }
+    async function sendChatMessage() {
+      const inp = document.getElementById('chat-input'), text = inp.value.trim(); if (!text) return;
+      inp.value = '';
+      const msg = { from: state.username, text, ts: Date.now() };
+      memoryGlobalChat.push(msg);
+      if (isCloudReady && user) { try { await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'global_chat'), msg); } catch (e) {} }
+      updateQuestProgress('chat'); playSound(587.33, 0.07, 'sine', 0.025); renderChat();
+    }
+
+    function renderBadges() {
+      const unread = state.notifications.filter(n => !n.read).length;
+      const nb = document.getElementById('notif-badge');
+      if (nb) {
+        if (unread > 0) { nb.textContent = unread; nb.classList.remove('hidden'); }
+        else nb.classList.add('hidden');
+      }
+      const qb = document.getElementById('quest-badge');
+      if (qb) qb.classList.toggle('hidden', !state.quests.some(q => q.progress >= q.goal));
+      const wb = document.getElementById('weekly-badge');
+      if (wb) wb.classList.toggle('hidden', (Date.now() - (state.lastWeeklyGift || 0)) < WEEK_MS);
+      const mins = Math.floor(state.playtimeSec / 60);
+      const hasPt = PLAYTIME_MILESTONES.some(m => mins >= m.minutes && !state.claimedPlaytime.includes(m.id));
+      const pb = document.getElementById('playtime-badge');
+      if (pb) pb.classList.toggle('hidden', !hasPt);
+    }
+
+    function renderHud() {
+      if (!state) return;
+      const hc = document.getElementById('hud-avatar-canvas').getContext('2d');
+      hc.clearRect(0, 0, 44, 44); drawPixelCharacter(hc, 22, 32, state.appearance, 0.85, 0);
+      document.getElementById('hud-name').textContent = state.username;
+      document.getElementById('hud-level').textContent = `Lv ${state.level}`;
+      document.getElementById('hud-xp-text').textContent = `${state.xp}/${state.xpToNext} XP`;
+      document.getElementById('hud-xp-bar').style.width = `${Math.min(100, (state.xp / state.xpToNext) * 100)}%`;
+      document.getElementById('hud-energy-text').textContent = `⚡${Math.floor(state.energy)}/${state.maxEnergy}`;
+      document.getElementById('hud-gold').textContent = state.gold;
+      document.getElementById('hud-pxl').textContent = state.pxl;
+      document.getElementById('hud-usd').textContent = `${state.usd.toFixed(2)}$`;
+      ['hoe', 'water', 'pickaxe', 'rod'].forEach(t => {
+        const el = document.getElementById(`dur-${t}`);
+        const btn = document.querySelector(`.tool-btn[data-tool="${t}"]`);
+        const reqLv = getToolRequiredLevel(t);
+        const locked = (state.level || 1) < reqLv;
+        if (btn) btn.style.opacity = locked ? '0.55' : '1';
+        if (!el) return;
+        const cur = state.tools[t] || 0;
+        const max = state.toolsMax[t] || 15;
+        el.textContent = locked ? `🔒Lv${reqLv}` : `${cur}/${max}`;
+        el.className = locked ? 'text-[9px] font-black text-amber-300' : (cur === 0 ? 'text-[9px] font-black text-red-400' : 'text-[9px] font-black text-emerald-300');
+      });
+      const cr = CROPS[activeSeedId] || CROPS.seed_1;
+      const seedEmojiEl = document.getElementById('toolbar-seed-emoji');
+      const seedNameEl = document.getElementById('toolbar-seed-name');
+      const seedCountEl = document.getElementById('toolbar-seed-count');
+      if (seedEmojiEl) seedEmojiEl.textContent = cr.emoji;
+      if (seedNameEl) seedNameEl.textContent = cr.name;
+      if (seedCountEl) seedCountEl.textContent = state.seeds[activeSeedId] || 0;
+      renderBadges();
+    }
+
+    Object.assign(window, {
+      switchAuthTab, initiateRegister, initiateLogin, resend2FACode, cancel2FA, verify2FA, logout,
+      toggleMusic, setDeviceMode, openModal, closeModal, setShopTier, renderSeedVendor, buySeed, equipSeed,
+      buyTool, buyFurnace, smeltMineral, buyPlot, buyResourceNode, upgradeFarm,
+      selectTool, eatSnack, buyEnergyRefill, buyLandPass, switchZone, toggleMoveMode, nextDialogueLine, closeDialogue,
+      sellInvItem, sellTool, claimQuest, claimLandPassQuest, claimPlaytime, convertGoldToUsd, claimWeeklyGift, copyWalletAddress,
+      setTempApp, setAccessory, saveCustomAppearance, createTeam, joinTeam, leaveTeam,
+      sendGiftByUsername, toggleChat, switchChatTab, handleChatSubAction, sendChatMessage
+    });
+
+    let lastTime = performance.now();
+    function gameLoop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now;
+      drawWorld(dt, now);
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.addEventListener('load', () => {
+      initFirebase();
+      resizeCanvas();
+      requestAnimationFrame(gameLoop);
+      setInterval(() => {
+        if (!state) return;
+        state.playtimeSec += 1;
+        if (state.energy < state.maxEnergy) state.energy = Math.min(state.maxEnergy, state.energy + 0.35);
+        renderHud();
+        if (state.playtimeSec % 10 === 0) { saveGame(); cloudUpdatePresence(); }
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
