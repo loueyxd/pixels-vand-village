@@ -761,15 +761,18 @@ async function initFirebase() {
     }
 
 
-      if (isCloudReady) {
-        badge.className = 'bg-emerald-950 border border-emerald-500 rounded-lg px-3 py-1.5 text-center mb-3';
-        badge.innerHTML = '<p class="text-[11px] font-extrabold text-emerald-300">🌐 متصل بالسيرفر السحابي أونلاين (Firebase)</p>';
-        listenOnlineLobbyAndChat();
-      } else {
-        badge.className = 'bg-slate-800 border border-cyan-500 rounded-lg px-3 py-1.5 text-center mb-3';
-        badge.innerHTML = '<p class="text-[11px] font-extrabold text-cyan-200">💾 وضع الحفظ المحلي التلقائي (localStorage) جاهز</p>';
-      }
-      renderSavedAccountsList();
+     const badge = document.getElementById('cloud-status-badge');
+if (badge) {
+  if (isCloudReady) {
+    badge.className = 'bg-emerald-950 border border-emerald-500 rounded-lg px-3 py-1.5 text-center mb-3';
+    badge.innerHTML = '<p class="text-[11px] font-extrabold text-emerald-300">🌐 متصل بالسيرفر السحابي أونلاين (Firebase)</p>';
+    if (typeof listenOnlineLobbyAndChat === 'function') listenOnlineLobbyAndChat();
+  } else {
+    badge.className = 'bg-slate-800 border border-cyan-500 rounded-lg px-3 py-1.5 text-center mb-3';
+    badge.innerHTML = '<p class="text-[11px] font-extrabold text-cyan-200">💾 وضع الحفظ المحلي التلقائي (localStorage) جاهز</p>';
+  }
+}
+renderSavedAccountsList();
 
     const memoryGlobalChat = [{ from: 'sara_farm', text: 'مرحباً بكم في المحطة الفضائية! كل البائعين في اللوبي 🚀' }];
     let memoryTeams = [
