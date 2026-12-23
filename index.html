@@ -2039,17 +2039,11 @@ renderSavedAccountsList();
     </div>
   </div>
 
-  <script type="module">
-    import {
-      getFirestore, doc, setDoc, addDoc, collection, query, where,
-      onSnapshot, updateDoc
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-      <script type="module">
+    <script type="module">
     import {
       doc, setDoc, addDoc, collection, query, where,
       onSnapshot, updateDoc
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const normUser = (u) => (u == null ? '' : String(u)).trim().toLowerCase();
     const getMe = () => normUser(
@@ -2059,14 +2053,7 @@ renderSavedAccountsList();
       document.getElementById('hud-name')?.textContent
     );
 
-    // 1) إخفاء الحسابات المحفوظة
-    const savedWrap = document.getElementById('saved-accounts-wrap');
-    const savedList = document.getElementById('saved-accounts-list');
-    if (savedWrap) savedWrap.classList.add('hidden');
-    if (savedList) savedList.innerHTML = '';
-    window.renderSavedAccountsList = () => { if (savedList) savedList.innerHTML = ''; };
-
-    // 2) زر الطاقة بالإعلان (+25 ⚡)
+    // 1) زر الطاقة بالإعلان (+25 ⚡)
     let adTimer = null, adLeft = 0;
     function syncAdButton() {
       const eatBtn = document.querySelector('button[onclick="window.eatSnack()"]');
@@ -2085,16 +2072,18 @@ renderSavedAccountsList();
         return;
       }
       adLeft = 10;
-      document.getElementById('energy-ad-timer').textContent = '10';
-      document.getElementById('energy-ad-claim-btn').disabled = true;
+      const timerEl = document.getElementById('energy-ad-timer');
+      const claimBtn = document.getElementById('energy-ad-claim-btn');
+      if (timerEl) timerEl.textContent = '10';
+      if (claimBtn) claimBtn.disabled = true;
       document.getElementById('energy-ad-modal')?.classList.remove('hidden');
       clearInterval(adTimer);
       adTimer = setInterval(() => {
         adLeft -= 1;
-        document.getElementById('energy-ad-timer').textContent = String(Math.max(0, adLeft));
+        if (timerEl) timerEl.textContent = String(Math.max(0, adLeft));
         if (adLeft <= 0) {
           clearInterval(adTimer);
-          document.getElementById('energy-ad-claim-btn').disabled = false;
+          if (claimBtn) claimBtn.disabled = false;
         }
       }, 1000);
     };
@@ -2115,14 +2104,13 @@ renderSavedAccountsList();
     };
 
     window.cancelEnergyAd = function () {
-            document.getElementById('energy-ad-modal')?.classList.add('hidden');
+      clearInterval(adTimer);
+      document.getElementById('energy-ad-modal')?.classList.add('hidden');
     };
 
-    let db = null;
-    let started = false;
-    let lastMove = 0;
-    let chatUnsub = null, activeTab = 'global';
-    let giftsUnsub = null;
+    // 2) مزامنة Firestore بعد جاهزية window.__pxlDb فقط
+    let db = null, started = false, lastMove = 0;
+    let chatUnsub = null, activeTab = 'global', giftsUnsub = null;
     window.remotePlayers = window.remotePlayers || {};
     const dmId = (a, b) => 'dm_' + [normUser(a), normUser(b)].sort().join('__');
 
@@ -2134,7 +2122,7 @@ renderSavedAccountsList();
         await setDoc(doc(db, 'online_players', me), {
           username: me, x: Number(x) || 0, y: Number(y) || 0, zone: String(zone || 'lobby'), updatedAt: Date.now()
         }, { merge: true });
-      } catch (e) {}
+      } catch (_) {}
     };
 
     function subChat(tab) {
@@ -2156,13 +2144,11 @@ renderSavedAccountsList();
 
       let channel = tab;
       if (tab === 'dm') {
-        if (!me || !target) { box.innerHTML = '<div class="text-slate-400">اكتب اسم الصديق في الأعلى.</div>'; return; }
+        if (!me || !target) { box.innerHTML = '<div class="text-slate-400">اكتب اسم user في الأعلى.</div>'; return; }
         channel = dmId(me, target);
       }
       chatUnsub = onSnapshot(query(collection(db, 'chat_messages'), where('channel', '==', channel)), (snap) => {
-        const msgs = [];
-        snap.forEach((d) => msgs.push(d.data()));
-        msgs.sort((a, b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
+        const msgs = snap.docs.map((d) => d.data()).sort((a, b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
         box.innerHTML = msgs.map((m) =>
           `<div class="px-2 py-1 rounded bg-slate-900 border border-slate-700"><b class="text-amber-300">${String(m.from || '').replace(/</g, '&lt;')}:</b> <span>${String(m.text || '').replace(/</g, '&lt;')}</span></div>`
         ).join('');
@@ -2208,7 +2194,7 @@ renderSavedAccountsList();
 
     function bootCloud() {
       if (started) return;
-      db = window.__pxlDb || window.db || null;
+      db = window.__pxlDb || null;
       if (!db) return;
       started = true;
 
@@ -2226,12 +2212,14 @@ renderSavedAccountsList();
       subGifts();
     }
 
+    window.addEventListener('pxl:firebase-ready', bootCloud);
     const waitTimer = setInterval(() => {
       syncAdButton();
       bootCloud();
       if (started) clearInterval(waitTimer);
     }, 500);
   </script>
+
 
 </body>
 </html>
