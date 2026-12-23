@@ -2042,7 +2042,12 @@ renderSavedAccountsList();
       onSnapshot, updateDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const db = window.__pxlDb || getFirestore();
+      <script type="module">
+    import {
+      doc, setDoc, addDoc, collection, query, where,
+      onSnapshot, updateDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
     const normUser = (u) => (u == null ? '' : String(u)).trim().toLowerCase();
     const getMe = () => normUser(
       window.currentUsername ||
@@ -2051,7 +2056,7 @@ renderSavedAccountsList();
       document.getElementById('hud-name')?.textContent
     );
 
-    // 1) تنحية الحسابات المحفوظة
+    // 1) إخفاء الحسابات المحفوظة
     const savedWrap = document.getElementById('saved-accounts-wrap');
     const savedList = document.getElementById('saved-accounts-list');
     if (savedWrap) savedWrap.classList.add('hidden');
@@ -2060,11 +2065,16 @@ renderSavedAccountsList();
 
     // 2) زر الطاقة بالإعلان (+25 ⚡)
     let adTimer = null, adLeft = 0;
-    const eatBtn = document.querySelector('button[onclick="window.eatSnack()"]');
-    if (eatBtn) {
-      eatBtn.setAttribute('onclick', 'window.watchEnergyAd()');
-      eatBtn.innerHTML = '<span>🎬</span><span>+25 ⚡</span>';
+    function syncAdButton() {
+      const eatBtn = document.querySelector('button[onclick="window.eatSnack()"]');
+      if (eatBtn && !eatBtn.dataset.adBound) {
+        eatBtn.dataset.adBound = '1';
+        eatBtn.setAttribute('onclick', 'window.watchEnergyAd()');
+        eatBtn.innerHTML = '<span>🎬</span><span>+25 ⚡</span>';
+      }
     }
+    syncAdButton();
+
     window.watchEnergyAd = function () {
       const last = Number(localStorage.getItem('pxl_ad_ts') || 0);
       if (Date.now() - last < 60000) {
@@ -2074,7 +2084,7 @@ renderSavedAccountsList();
       adLeft = 10;
       document.getElementById('energy-ad-timer').textContent = '10';
       document.getElementById('energy-ad-claim-btn').disabled = true;
-      document.getElementById('energy-ad-modal').classList.remove('hidden');
+      document.getElementById('energy-ad-modal')?.classList.remove('hidden');
       clearInterval(adTimer);
       adTimer = setInterval(() => {
         adLeft -= 1;
@@ -2085,12 +2095,13 @@ renderSavedAccountsList();
         }
       }, 1000);
     };
+
     window.claimEnergyAdReward = function () {
       if (adLeft > 0) return;
       localStorage.setItem('pxl_ad_ts', String(Date.now()));
       const p = window.state || window.playerState || window.currentPlayer;
       if (p) {
-          p.energy = Math.min(Number(p.maxEnergy || 60), Number(p.energy || 0) + 25);
+        p.energy = Math.min(Number(p.maxEnergy || 60), Number(p.energy || 0) + 25);
         window.renderHud?.();
         window.updateHUD?.();
         window.saveGame?.();
@@ -2101,34 +2112,27 @@ renderSavedAccountsList();
     };
 
     window.cancelEnergyAd = function () {
-      clearInterval(adTimer);
-      document.getElementById('energy-ad-modal')?.classList.add('hidden');
+            document.getElementById('energy-ad-modal')?.classList.add('hidden');
     };
 
-    // مزامنة الحركة
+    let db = null;
+    let started = false;
     let lastMove = 0;
+    let chatUnsub = null, activeTab = 'global';
+    let giftsUnsub = null;
     window.remotePlayers = window.remotePlayers || {};
+    const dmId = (a, b) => 'dm_' + [normUser(a), normUser(b)].sort().join('__');
+
     window.syncMyPosition = async function (x, y, zone = 'lobby') {
       const me = getMe();
-      if (!me || Date.now() - lastMove < 200) return;
+      if (!db || !me || Date.now() - lastMove < 500) return;
       lastMove = Date.now();
-      await setDoc(doc(db, 'online_players', me), {
-        username: me, x: Number(x) || 0, y: Number(y) || 0, zone: String(zone || 'lobby'), updatedAt: Date.now()
-      }, { merge: true });
+      try {
+        await setDoc(doc(db, 'online_players', me), {
+          username: me, x: Number(x) || 0, y: Number(y) || 0, zone: String(zone || 'lobby'), updatedAt: Date.now()
+        }, { merge: true });
+      } catch (e) {}
     };
-    onSnapshot(collection(db, 'online_players'), (snap) => {
-      const me = getMe(), now = Date.now(), next = {};
-      snap.forEach((d) => {
-        const data = d.data() || {};
-        const u = normUser(data.username || d.id);
-        if (u && u !== me && now - Number(data.updatedAt || 0) < 15000) next[u] = { ...data, username: u };
-      });
-      window.remotePlayers = next;
-    });
-
-    // عزل الرسائل (عام / أصدقاء / خاص)
-    let chatUnsub = null, activeTab = 'global';
-    const dmId = (a, b) => 'dm_' + [normUser(a), normUser(b)].sort().join('__');
 
     function subChat(tab) {
       activeTab = tab;
@@ -2140,6 +2144,7 @@ renderSavedAccountsList();
       });
       document.getElementById('chat-subbar')?.classList.toggle('hidden', tab === 'global');
       if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+      if (!db) return;
 
       const me = getMe();
       const target = normUser(document.getElementById('chat-sub-input')?.value);
@@ -2168,7 +2173,7 @@ renderSavedAccountsList();
       const text = input?.value.trim();
       const me = getMe();
       const target = normUser(document.getElementById('chat-sub-input')?.value);
-      if (!text || !me || (activeTab === 'dm' && !target)) return;
+      if (!db || !text || !me || (activeTab === 'dm' && !target)) return;
       const channel = activeTab === 'dm' ? dmId(me, target) : activeTab;
       await addDoc(collection(db, 'chat_messages'), {
         channel, from: me, to: activeTab === 'dm' ? target : null, text, createdAt: Date.now()
@@ -2176,20 +2181,18 @@ renderSavedAccountsList();
       input.value = '';
     };
 
-    // الهدايا
-    let giftsUnsub = null;
     window.sendGiftToPlayer = async function (toUser, itemName, count = 1) {
       const from = getMe(), to = normUser(toUser);
-      if (!from || !to || !itemName) return;
+      if (!db || !from || !to || !itemName) return;
       await addDoc(collection(db, 'gifts'), {
         from, to, itemName: String(itemName), count: Math.max(1, Number(count) || 1), claimed: false, createdAt: Date.now()
       });
     };
-    window.claimGiftDoc = async (id) => { if (id) await updateDoc(doc(db, 'gifts', id), { claimed: true }); };
+    window.claimGiftDoc = async (id) => { if (db && id) await updateDoc(doc(db, 'gifts', id), { claimed: true }); };
 
     function subGifts() {
       const me = getMe();
-      if (!me) return;
+      if (!db || !me) return;
       if (giftsUnsub) { giftsUnsub(); giftsUnsub = null; }
       giftsUnsub = onSnapshot(
         query(collection(db, 'gifts'), where('to', '==', me), where('claimed', '==', false)),
@@ -2200,7 +2203,31 @@ renderSavedAccountsList();
       );
     }
 
-    setTimeout(() => { subChat('global'); subGifts(); }, 800);
+    function bootCloud() {
+      if (started) return;
+      db = window.__pxlDb || window.db || null;
+      if (!db) return;
+      started = true;
+
+      onSnapshot(collection(db, 'online_players'), (snap) => {
+        const me = getMe(), now = Date.now(), next = {};
+        snap.forEach((d) => {
+          const data = d.data() || {};
+          const u = normUser(data.username || d.id);
+          if (u && u !== me && now - Number(data.updatedAt || 0) < 15000) next[u] = { ...data, username: u };
+        });
+        window.remotePlayers = next;
+      });
+
+      subChat('global');
+      subGifts();
+    }
+
+    const waitTimer = setInterval(() => {
+      syncAdButton();
+      bootCloud();
+      if (started) clearInterval(waitTimer);
+    }, 500);
   </script>
 
 </body>
