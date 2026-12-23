@@ -1789,15 +1789,23 @@ renderSavedAccountsList();
     ctx.fill();
   };
   drawTree(padX + islW * 0.66, padY + 75, '#4d7c0f', 1.05);
-  drawTree(padX + islW * 0.84, padY + 125, '#d97706', 1.15);
-}
+        drawTree(padX + islW * 0.84, padY + 125, '#d97706', 1.15);
+    }
 
+    function drawWorld(dt, now) {
+      if (!ctx) return;
+      ctx.fillStyle = '#1d4f2b';
+      ctx.fillRect(0, 0, viewW, viewH);
       if (!state) return;
+      if (state.zone === 'farm' && typeof window.drawFarmIslandDesign === 'function') {
+        window.drawFarmIslandDesign(ctx, now);
+      }
 
       let vx = 0, vy = 0;
-      if (keys['arrowup'] || keys['w']) vy -= 1;
+
+      if (keys['arrowup'] || keys['z']) vy -= 1;
       if (keys['arrowdown'] || keys['s']) vy += 1;
-      if (keys['arrowleft'] || keys['a']) vx -= 1;
+      if (keys['arrowleft'] || keys['q']) vx -= 1;
       if (keys['arrowright'] || keys['d']) vx += 1;
       if (vx !== 0 || vy !== 0) {
         const len = Math.hypot(vx, vy);
