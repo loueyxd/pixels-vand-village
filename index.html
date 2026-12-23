@@ -236,17 +236,15 @@
         <div id="login-error-msg" class="hidden bg-red-950/90 border border-red-400 text-red-200 text-xs font-extrabold rounded-lg px-3 py-2 text-center"></div>
         <div>
           <label class="block text-xs font-black mb-1 text-amber-200">اسم المستخدم (Username):</label>
-          <input id="login-username" type="text" autocomplete="username" placeholder="مثال: ahmed_99" class="w-full px-3 py-2 rounded-lg bg-slate-950 text-amber-100 font-bold text-sm border-2 border-amber-500/80 focus:outline-none focus:border-amber-300" />
+          <input id="login-username" type="text" autocomplete="username" placeholder="مثال: user" class="w-full px-3 py-2 rounded-lg bg-slate-950 text-amber-100 font-bold text-sm border-2 border-amber-500/80 focus:outline-none focus:border-amber-300" />
         </div>
         <div>
           <label class="block text-xs font-black mb-1 text-amber-200">كلمة المرور:</label>
           <input id="login-password" type="password" autocomplete="current-password" placeholder="••••••••" class="w-full px-3 py-2 rounded-lg bg-slate-950 text-amber-100 font-bold text-sm border-2 border-amber-500/80 focus:outline-none focus:border-amber-300" />
         </div>
         <button onclick="window.initiateLogin()" class="pixel-btn pixel-btn-green w-full py-2.5 text-sm">🔐 دخول (مع تحقق Gmail 2FA)</button>
-        <div id="saved-accounts-wrap" class="mt-1 hidden">
-          <div class="text-[11px] font-black text-amber-200 mb-1">حسابات محفوظة:</div>
-          <div id="saved-accounts-list" class="flex flex-wrap gap-1.5"></div>
-        </div>
+                
+
       </div>
 
       <!-- Register Form -->
@@ -275,7 +273,7 @@
           <p id="twofa-email-label" class="text-xs font-extrabold text-emerald-300 mt-0.5"></p>
         </div>
         <input id="twofa-code-input" type="text" inputmode="numeric" maxlength="6" placeholder="123456" class="w-full px-3 py-2.5 rounded-lg bg-slate-950 text-amber-200 font-black text-xl text-center tracking-[0.4em] border-2 border-amber-400" />
-        <button onclick="window.verify2FA()" class="pixel-btn pixel-btn-green w-full py-2.5 text-sm">✅ تأكيد والدخول للفضاء</button>
+        <button onclick="window.verify2FA()" class="pixel-btn pixel-btn-green w-full py-2.5 text-sm">✅ تأكيد والدخول للمزرعة</button>
         <div class="flex gap-2">
           <button onclick="window.resend2FACode()" class="pixel-btn pixel-btn-blue flex-1 py-1.5 text-xs">إعادة إرسال</button>
           <button onclick="window.cancel2FA()" class="pixel-btn pixel-btn-neutral flex-1 py-1.5 text-xs">رجوع</button>
@@ -283,7 +281,7 @@
       </div>
 
       <p class="text-[11px] text-center font-extrabold text-amber-100/90 mt-3">
-        جميع العملات (GOLD / PXL / $) وهمية 100% للترفيه فقط ولا تمثل مالاً حقيقياً.
+        جميع العملات (GOLD / PXL / $) 
       </p>
       <p class="text-xs text-center font-black text-amber-300 mt-1.5 tracking-wide">
         pixel land village من صنع loueyxd اصدار 1.0
@@ -332,7 +330,7 @@
         </button>
         <button onclick="window.toggleChat()" class="pixel-btn pixel-btn-green w-8 h-8 text-xs flex items-center justify-center" title="الشات">💬</button>
         <button onclick="window.openModal('teams-modal')" class="pixel-btn pixel-btn-purple w-8 h-8 text-xs flex items-center justify-center" title="الفرق">🛡️</button>
-        <button onclick="window.openModal('gift-modal')" class="pixel-btn pixel-btn-gold w-8 h-8 text-xs flex items-center justify-center" title="هدية">🎀</button>
+        <button onclick="window.openModal('gift-modal')" class="pixel-btn pixel-btn-gold w-8 h-8 text-xs flex items-center justify-center" title="هدية">🎁</button>
         <button onclick="window.toggleMusic()" class="pixel-btn pixel-btn-neutral w-8 h-8 text-xs flex items-center justify-center" title="موسيقى">🎵</button>
         <button onclick="window.logout()" class="pixel-btn pixel-btn-red w-8 h-8 text-xs flex items-center justify-center" title="خروج">🚪</button>
       </div>
@@ -361,7 +359,7 @@
 
       <div class="flex items-center gap-1">
         <button onclick="window.openModal('wallet-modal')" class="bg-black/55 backdrop-blur-sm border border-amber-400/70 rounded-lg px-2 py-0.5 text-[11px] font-black text-amber-300 flex items-center gap-1">
-          <span>🪙</span><span id="hud-gold">150</span>
+          <span>🟡</span><span id="hud-gold">150</span>
         </button>
         <button onclick="window.openModal('wallet-modal')" class="bg-black/55 backdrop-blur-sm border border-sky-400/70 rounded-lg px-2 py-0.5 text-[11px] font-black text-sky-300 flex items-center gap-1">
           <span>💎</span><span id="hud-pxl">5</span>
@@ -482,7 +480,7 @@
   <div id="seed-vendor-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
     <div class="pixel-box w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-4 py-3 border-b border-cyan-500/40 bg-slate-800">
-        <h2 class="text-lg font-black text-cyan-300">🌱 مشتل سارة الفضائي (100 بذرة)</h2>
+        <h2 class="text-lg font-black text-cyan-300">🌱مشتل سارة</h2>
         <button onclick="window.closeModal('seed-vendor-modal')" class="pixel-btn pixel-btn-red px-2.5 py-1 text-xs">✖</button>
       </div>
       <div class="flex flex-wrap items-center gap-1.5 px-3 py-2 bg-slate-900 border-b border-slate-700">
@@ -542,7 +540,7 @@
   <div id="inventory-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
     <div class="pixel-box w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-4 py-3 border-b border-amber-500/50 bg-slate-900">
-        <h2 class="text-xl font-black text-amber-300">🎒 حقيبة البيع والموارد (نباتات • معادن • أدوات)</h2>
+        <h2 class="text-xl font-black text-amber-300">🎒 الحقيبة </h2>
         <button onclick="window.closeModal('inventory-modal')" class="pixel-btn pixel-btn-red px-3 py-1.5 text-sm">✖</button>
       </div>
       <div id="inventory-content" class="p-4 overflow-y-auto flex flex-col gap-4 text-sm"></div>
@@ -553,7 +551,7 @@
   <div id="quests-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
     <div class="pixel-box w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-4 py-3 border-b border-cyan-500/40 bg-slate-800">
-        <h2 class="text-lg font-black text-amber-300">📜 مهام المحطة الفضائية</h2>
+        <h2 class="text-lg font-black text-amber-300">📜 مهام المحطة  </h2>
         <button onclick="window.closeModal('quests-modal')" class="pixel-btn pixel-btn-red px-2.5 py-1 text-xs">✖</button>
       </div>
       <div id="quests-content" class="p-4 overflow-y-auto flex flex-col gap-3"></div>
@@ -563,7 +561,7 @@
   <div id="playtime-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
     <div class="pixel-box w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-4 py-3 border-b border-cyan-500/40 bg-slate-800">
-        <h2 class="text-lg font-black text-purple-300">⏱️ جوائز وقت اللعب (د. نوفا)</h2>
+        <h2 class="text-lg font-black text-purple-300">⏱️ جوائز وقت اللعب</h2>
         <button onclick="window.closeModal('playtime-modal')" class="pixel-btn pixel-btn-red px-2.5 py-1 text-xs">✖</button>
       </div>
       <div id="playtime-content" class="p-4 overflow-y-auto flex flex-col gap-2.5"></div>
@@ -573,7 +571,7 @@
   <div id="notifications-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
     <div class="pixel-box w-full max-w-md max-h-[80vh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-4 py-3 border-b border-cyan-500/40 bg-slate-800">
-        <h2 class="text-lg font-black text-cyan-300">🔔 مركز الإشعارات</h2>
+        <h2 class="text-lg font-black text-cyan-300">🔔  الإشعارات</h2>
         <button onclick="window.closeModal('notifications-modal')" class="pixel-btn pixel-btn-red px-2.5 py-1 text-xs">✖</button>
       </div>
       <div id="notifications-content" class="p-3 overflow-y-auto flex flex-col gap-2 text-xs"></div>
@@ -583,34 +581,34 @@
   <div id="wallet-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
     <div class="pixel-box w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-4 py-3 border-b border-cyan-500/40 bg-slate-800">
-        <h2 class="text-lg font-black text-sky-300">👛 المحفظة الوهمية والدولار الصعب ($)</h2>
+        <h2 class="text-lg font-black text-sky-300">👛 المحفظة والدولار ($)</h2>
         <button onclick="window.closeModal('wallet-modal')" class="pixel-btn pixel-btn-red px-2.5 py-1 text-xs">✖</button>
       </div>
       <div class="p-4 overflow-y-auto flex flex-col gap-3">
         <div class="grid grid-cols-3 gap-2">
           <div class="pixel-card p-2.5 text-center border-amber-500/60">
             <div class="text-[10px] font-bold text-amber-300">GOLD</div>
-            <div class="text-lg font-black text-amber-400">🪙 <span id="wallet-gold">0</span></div>
+            <div class="text-lg font-black text-amber-400">🟡<span id="wallet-gold">0</span></div>
           </div>
           <div class="pixel-card p-2.5 text-center border-sky-500/60">
             <div class="text-[10px] font-bold text-sky-300">PXL</div>
             <div class="text-lg font-black text-sky-400">💎 <span id="wallet-pxl">0</span></div>
           </div>
           <div class="pixel-card p-2.5 text-center border-emerald-500/60">
-            <div class="text-[10px] font-bold text-emerald-300">دولار وهمي</div>
+            <div class="text-[10px] font-bold text-emerald-300">$ دولار</div>
             <div class="text-lg font-black text-emerald-400">💵 <span id="wallet-usd">0.00$</span></div>
           </div>
         </div>
         <div class="pixel-card p-3 border-emerald-500/60">
-          <div class="text-xs font-black text-emerald-300 mb-1">🏦 تحويل الذهب إلى دولار وهمي (اقتصاد صعب جداً)</div>
+          <div class="text-xs font-black text-emerald-300 mb-1">🏦 تحويل الذهب إلى دولار</div>
           <p class="text-[11px] font-bold text-slate-300 mb-2">كل <b>1,000 GOLD</b> = <b>0.10$</b> فقط (لجمع <b>1.00$</b> تحتاج <b>10,000 GOLD</b>).</p>
-          <button onclick="window.convertGoldToUsd()" class="pixel-btn pixel-btn-green w-full py-2 text-xs">تحويل 1,000 GOLD ➜ +0.10$ وهمي</button>
+          <button onclick="window.convertGoldToUsd()" class="pixel-btn pixel-btn-green w-full py-2 text-xs">تحويل 1,000 GOLD ➜ +0.10$ </button>
         </div>
         <div class="pixel-card p-3 border-amber-500/60">
           <div class="flex items-center justify-between mb-2">
             <div>
               <h3 class="text-sm font-black text-amber-300">🎁 الهدية الأسبوعية الكبرى</h3>
-              <p class="text-[10px] font-bold text-slate-300">+500 GOLD • +25 PXL • +0.02$ • +5 بذور عباد الشمس</p>
+              <p class="text-[10px] font-bold text-slate-300">+200 GOLD • +10 PXL • +0.0001$ • +5 بذور عباد الشمس</p>
             </div>
           </div>
           <div id="weekly-timer-box" class="text-center text-xs font-black bg-slate-900 border border-slate-700 rounded-lg py-1.5 mb-2">جاهزة!</div>
@@ -632,7 +630,7 @@
   <div id="customizer-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
     <div class="pixel-box w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-4 py-3 border-b border-cyan-500/40 bg-slate-800">
-        <h2 class="text-lg font-black text-purple-300">🎨 مصمم البدلات الفضائية (رانيا)</h2>
+        <h2 class="text-lg font-black text-purple-300">🎨 مصمم البدلات (رانيا)</h2>
         <button onclick="window.closeModal('customizer-modal')" class="pixel-btn pixel-btn-red px-2.5 py-1 text-xs">✖</button>
       </div>
       <div class="p-4 overflow-y-auto flex flex-col gap-3">
@@ -663,7 +661,7 @@
   <div id="teams-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
     <div class="pixel-box w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-4 py-3 border-b border-cyan-500/40 bg-slate-800">
-        <h2 class="text-lg font-black text-amber-300">🛡️ الفرق الفضائية (Guilds)</h2>
+        <h2 class="text-lg font-black text-amber-300">🛡️ الفرق (Guilds)</h2>
         <button onclick="window.closeModal('teams-modal')" class="pixel-btn pixel-btn-red px-2.5 py-1 text-xs">✖</button>
       </div>
       <div id="teams-content" class="p-4 overflow-y-auto flex flex-col gap-3"></div>
@@ -673,22 +671,21 @@
   <div id="gift-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
     <div class="pixel-box w-full max-w-md overflow-hidden">
       <div class="flex items-center justify-between px-4 py-3 border-b border-cyan-500/40 bg-slate-800">
-        <h2 class="text-lg font-black text-emerald-300">🎀 بريد ياسين للهدايا</h2>
+        <h2 class="text-lg font-black text-emerald-300">🎁 للهدايا</h2>
         <button onclick="window.closeModal('gift-modal')" class="pixel-btn pixel-btn-red px-2.5 py-1 text-xs">✖</button>
       </div>
       <div class="p-4 flex flex-col gap-3">
         <div>
           <label class="block text-xs font-bold mb-1">اسم مستخدم الصديق:</label>
-          <input id="gift-recipient" type="text" placeholder="مثال: ahmed_99" class="w-full px-3 py-2 rounded-lg bg-slate-900 text-white text-sm font-bold border border-cyan-500" />
+          <input id="gift-recipient" type="text" placeholder="مثال: user.11" class="w-full px-3 py-2 rounded-lg bg-slate-900 text-white text-sm font-bold border border-cyan-500" />
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-xs font-bold mb-1">الهدية:</label>
+            <label class="block text-xs font-bold mb-1">🎁الهدية:</label>
             <select id="gift-type" class="w-full px-2 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold border border-cyan-500">
-              <option value="gold">🪙 GOLD</option>
+              <option value="gold">🟡GOLD</option>
               <option value="pxl">💎 PXL</option>
-              <option value="seed_1">🌾 بذور قمح فضائي</option>
-              <option value="seed_5">🌻 عباد الشمس الكوني</option>
+              
             </select>
           </div>
           <div>
@@ -741,7 +738,7 @@ async function initFirebase() {
   if (isCloudReady) {
     if (badge) {
       badge.className = 'bg-emerald-950 border border-emerald-500 rounded-lg px-3 py-1.5 text-center mb-3';
-      badge.innerHTML = '<p class="text-[11px] font-extrabold text-emerald-300">🌐 متصل بالسيرفر السحابي أونلاين (Firebase)</p>';
+      badge.innerHTML = '<p class="text-[11px] font-extrabold text-emerald-300">🌐 متصل بالسيرفر أونلاين (Firebase)</p>';
     }
     if (typeof listenOnlineLobbyAndChat === 'function') listenOnlineLobbyAndChat();
   } else if (badge) {
@@ -768,7 +765,7 @@ async function initFirebase() {
 if (badge) {
   if (isCloudReady) {
     badge.className = 'bg-emerald-950 border border-emerald-500 rounded-lg px-3 py-1.5 text-center mb-3';
-    badge.innerHTML = '<p class="text-[11px] font-extrabold text-emerald-300">🌐 متصل بالسيرفر السحابي أونلاين (Firebase)</p>';
+    badge.innerHTML = '<p class="text-[11px] font-extrabold text-emerald-300">🌐 متصل بالسيرفر أونلاين (Firebase)</p>';
     if (typeof listenOnlineLobbyAndChat === 'function') listenOnlineLobbyAndChat();
   } else {
     badge.className = 'bg-slate-800 border border-cyan-500 rounded-lg px-3 py-1.5 text-center mb-3';
@@ -777,7 +774,7 @@ if (badge) {
 }
 renderSavedAccountsList();
 
-    const memoryGlobalChat = [{ from: 'sara_farm', text: 'مرحباً بكم في المحطة الفضائية! كل البائعين في اللوبي 🚀' }];
+    const memoryGlobalChat = [{ from: 'sara_farm', text: 'مرحباً بكم في المحطة ! كل البائعين في اللوبي 🚀' }];
     let memoryTeams = [
       { id: 't_nova', name: 'نخبة المجرة', icon: '👑', tag: 'NOVA', points: 520, members: ['sara_farm'] },
       { id: 't_orbit', name: 'فرسان المدار', icon: '🚀', tag: 'ORBT', points: 340, members: ['omar_pro'] }
@@ -890,7 +887,7 @@ renderSavedAccountsList();
       const tier = i <= 30 ? 'common' : i <= 60 ? 'rare' : i <= 85 ? 'epic' : 'legendary';
       const baseCost = i <= 30 ? i * 5 : i <= 60 ? 180 + (i - 30) * 25 : i <= 85 ? 900 + (i - 60) * 120 : 4000 + (i - 85) * 900;
       const emoji = SEED_EMOJIS[(i - 1) % SEED_EMOJIS.length];
-      const name = `${SEED_NAMES[(i - 1) % SEED_NAMES.length]} #${i}`;
+      const name = `${SEED_NAMES[(i - 1) % SEED_NAMES.length]} ${i}`;
       CROPS[`seed_${i}`] = {
         id: `seed_${i}`, name, emoji, sprout: '🌱', tier,
         seedCost: baseCost,
@@ -902,28 +899,28 @@ renderSavedAccountsList();
     }
 
     const MINERALS = [
-      { id: 'wood', name: 'خشب فضائي', color: '#a16207', accent: '#fde047', rarity: 'common', chance: 1.0, value: 12, respawn: 300, smeltGold: 25, smeltUsd: 0 },
-      { id: 'stone', name: 'صخر قمري', color: '#94a3b8', accent: '#e2e8f0', rarity: 'common', chance: 0.30, value: 15, respawn: 18, smeltGold: 30, smeltUsd: 0 },
+      { id: 'wood', name: 'خشب ', color: '#a16207', accent: '#fde047', rarity: 'common', chance: 1.0, value: 12, respawn: 300, smeltGold: 25, smeltUsd: 0 },
+      { id: 'stone', name: 'صخر ', color: '#94a3b8', accent: '#e2e8f0', rarity: 'common', chance: 0.30, value: 15, respawn: 18, smeltGold: 30, smeltUsd: 0 },
       { id: 'coal', name: 'فحم نجمي', color: '#334155', accent: '#64748b', rarity: 'common', chance: 0.25, value: 22, respawn: 22, smeltGold: 45, smeltUsd: 0 },
       { id: 'copper', name: 'نحاس أحمر', color: '#c2410c', accent: '#fb923c', rarity: 'common', chance: 0.20, value: 35, respawn: 26, smeltGold: 75, smeltUsd: 0 },
-      { id: 'iron', name: 'حديد نيزكي', color: '#64748b', accent: '#cbd5e1', rarity: 'uncommon', chance: 0.14, value: 48, respawn: 30, smeltGold: 110, smeltUsd: 0.005 },
-      { id: 'silver', name: 'فضة قمرية', color: '#cbd5e1', accent: '#ffffff', rarity: 'uncommon', chance: 0.10, value: 65, respawn: 35, smeltGold: 160, smeltUsd: 0.01 },
+      { id: 'iron', name: 'حديد ', color: '#64748b', accent: '#cbd5e1', rarity: 'uncommon', chance: 0.14, value: 48, respawn: 30, smeltGold: 110, smeltUsd: 0.005 },
+      { id: 'silver', name: 'فضة', color: '#cbd5e1', accent: '#ffffff', rarity: 'uncommon', chance: 0.10, value: 65, respawn: 35, smeltGold: 160, smeltUsd: 0.01 },
       { id: 'gold_ore', name: 'خام ذهب', color: '#eab308', accent: '#fef08a', rarity: 'rare', chance: 0.07, value: 95, respawn: 40, smeltGold: 240, smeltUsd: 0.02 },
-      { id: 'emerald', name: 'زمرد كوني', color: '#10b981', accent: '#6ee7b7', rarity: 'rare', chance: 0.05, value: 140, respawn: 50, smeltGold: 360, smeltUsd: 0.03 },
-      { id: 'ruby', name: 'ياقوت شمسي', color: '#ef4444', accent: '#fca5a5', rarity: 'rare', chance: 0.04, value: 180, respawn: 55, smeltGold: 480, smeltUsd: 0.04 },
-      { id: 'sapphire', name: 'صفير سماوي', color: '#2563eb', accent: '#93c5fd', rarity: 'rare', chance: 0.04, value: 210, respawn: 60, smeltGold: 560, smeltUsd: 0.04 },
+      { id: 'emerald', name: 'زمرد ', color: '#10b981', accent: '#6ee7b7', rarity: 'rare', chance: 0.05, value: 140, respawn: 50, smeltGold: 360, smeltUsd: 0.03 },
+      { id: 'ruby', name: 'ياقوت ', color: '#ef4444', accent: '#fca5a5', rarity: 'rare', chance: 0.04, value: 180, respawn: 55, smeltGold: 480, smeltUsd: 0.04 },
+      { id: 'sapphire', name: 'صفير ', color: '#2563eb', accent: '#93c5fd', rarity: 'rare', chance: 0.04, value: 210, respawn: 60, smeltGold: 560, smeltUsd: 0.04 },
       { id: 'amethyst', name: 'جمشت سديمي', color: '#9333ea', accent: '#d8b4fe', rarity: 'epic', chance: 0.025, value: 250, respawn: 65, smeltGold: 650, smeltUsd: 0.05 },
-      { id: 'diamond', name: 'ألماس نجمي', color: '#38bdf8', accent: '#e0f2fe', rarity: 'epic', chance: 0.015, value: 420, respawn: 80, smeltGold: 1100, smeltUsd: 0.08 },
+      { id: 'diamond', name: 'ألماس ', color: '#38bdf8', accent: '#e0f2fe', rarity: 'epic', chance: 0.015, value: 420, respawn: 80, smeltGold: 1100, smeltUsd: 0.08 },
       { id: 'titanium', name: 'تيتانيوم', color: '#475569', accent: '#94a3b8', rarity: 'uncommon', chance: 0.08, value: 160, respawn: 48, smeltGold: 400, smeltUsd: 0.02 },
       { id: 'platinum', name: 'بلاتين', color: '#e2e8f0', accent: '#f8fafc', rarity: 'epic', chance: 0.02, value: 280, respawn: 70, smeltGold: 720, smeltUsd: 0.05 },
       { id: 'cobalt', name: 'كوبالت', color: '#0284c7', accent: '#38bdf8', rarity: 'rare', chance: 0.045, value: 190, respawn: 52, smeltGold: 500, smeltUsd: 0.03 },
       { id: 'uranium', name: 'يورانيوم أخضر', color: '#65a30d', accent: '#bef264', rarity: 'epic', chance: 0.018, value: 330, respawn: 75, smeltGold: 850, smeltUsd: 0.06 },
       { id: 'obsidian', name: 'أوبسيديان', color: '#1e1b4b', accent: '#6366f1', rarity: 'epic', chance: 0.02, value: 310, respawn: 72, smeltGold: 800, smeltUsd: 0.05 },
       { id: 'opal', name: 'أوبال قوس قزح', color: '#ec4899', accent: '#f9a8d4', rarity: 'epic', chance: 0.012, value: 360, respawn: 78, smeltGold: 950, smeltUsd: 0.06 },
-      { id: 'meteorite', name: 'شظية نيزك', color: '#ea580c', accent: '#fdba74', rarity: 'legendary', chance: 0.008, value: 500, respawn: 90, smeltGold: 1400, smeltUsd: 0.10 },
+      { id: 'meteorite', name: 'شظية ', color: '#ea580c', accent: '#fdba74', rarity: 'legendary', chance: 0.008, value: 500, respawn: 90, smeltGold: 1400, smeltUsd: 0.10 },
       { id: 'dark_matter', name: 'مادة مظلمة', color: '#0f172a', accent: '#a855f7', rarity: 'legendary', chance: 0.005, value: 750, respawn: 110, smeltGold: 2200, smeltUsd: 0.15 },
-      { id: 'stardust', name: 'غبار نجوم', color: '#facc15', accent: '#ffffff', rarity: 'legendary', chance: 0.006, value: 600, respawn: 95, smeltGold: 1700, smeltUsd: 0.12 },
-      { id: 'void_gem', name: 'جوهرة الفراغ', color: '#7e22ce', accent: '#38bdf8', rarity: 'legendary', chance: 0.003, value: 1200, respawn: 140, smeltGold: 3500, smeltUsd: 0.25 }
+      { id: 'stardust', name: 'غبار ', color: '#facc15', accent: '#ffffff', rarity: 'legendary', chance: 0.006, value: 600, respawn: 95, smeltGold: 1700, smeltUsd: 0.12 },
+      { id: 'void_gem', name: 'جوهرة', color: '#7e22ce', accent: '#38bdf8', rarity: 'legendary', chance: 0.003, value: 1200, respawn: 140, smeltGold: 3500, smeltUsd: 0.25 }
     ];
 
     const RARITY_LABELS = {
@@ -1089,17 +1086,19 @@ renderSavedAccountsList();
     ];
 
     const PLAYTIME_MILESTONES = [
-      { id: 'pt_2', minutes: 2, label: 'لعب دقيقتين', gold: 60, pxl: 1, usd: 0.01 },
-      { id: 'pt_5', minutes: 5, label: 'لعب 5 دقائق', gold: 150, pxl: 2, usd: 0.02 },
-      { id: 'pt_15', minutes: 15, label: 'لعب 15 دقيقة', gold: 350, pxl: 5, usd: 0.05 },
-      { id: 'pt_30', minutes: 30, label: 'لعب 30 دقيقة', gold: 700, pxl: 10, usd: 0.10 }
+      { id: 'pt_10', minutes: 10, label: 'العب 10 دقائق', gold: 60, pxl: 1, usd: 0.001 },
+      { id: 'pt_30', minutes: 30, label: 'العب 30 دقائق', gold: 150, pxl: 2, usd: 0.002 },
+      { id: 'pt_60', minutes: 60, label: 'العب 60 دقائق', gold: 350, pxl: 5, usd: 0.005 },
+      { id: 'pt_120', minutes: 120, label: 'العب 120 دقائق', gold: 500, pxl: 7, usd: 0.01 }
+      { id: 'pt_240', minutes: 240, label: 'العب 240 دقائق', gold: 600, pxl: 8, usd: 0.011 }
+      { id: 'pt_360', minutes: 360, label: 'العب 360 دقائق', gold: 700, pxl: 10, usd: 0.012 }
     ];
 
     const NPCS = [
       { id: 'npc_salem', name: 'العم سالم', role: 'مرشد المزرعة', zone: 'farm', x: 3.5 * TILE, y: 4.5 * TILE, houseX: 2 * TILE, houseY: 2.2 * TILE, houseName: 'كوخ الإرشاد', roofColor: '#d97706', app: { skin: '#f1c27d', hair: '#d1d5db', shirt: '#16a34a', pants: '#78350f', accessory: 'hat' }, lines: ['مرحباً بك في مزرعة بيكسل! ابدأ بحرث الأراضي الثلاث وسقيها.', 'لشراء البذور أو سنارة الصيد أو المناجم، توجه إلى القرية.'], actionLabel: '📜 فتح المهام', action: () => { closeDialogue(); openModal('quests-modal'); } },
       { id: 'npc_sara', name: 'سارة', role: 'بائعة البذور', zone: 'lobby', x: 5 * TILE, y: 4.8 * TILE, houseX: 3.5 * TILE, houseY: 2.5 * TILE, houseName: 'مشتل سارة', roofColor: '#16a34a', app: { skin: '#fde0b8', hair: '#eab308', shirt: '#22c55e', pants: '#065f46', accessory: 'hat' }, lines: ['أهلاً بك! لدي 100 نوع من البذور من العادية حتى الأسطورية.'], actionLabel: '🌱 فتح متجر البذور', action: () => { closeDialogue(); openModal('seed-vendor-modal'); } },
       { id: 'npc_fares', name: 'فارس', role: 'ورشة الأدوات', zone: 'lobby', x: 19 * TILE, y: 4.8 * TILE, houseX: 17.5 * TILE, houseY: 2.5 * TILE, houseName: 'ورشة فارس', roofColor: '#ea580c', app: { skin: '#d99a6c', hair: '#2b1d14', shirt: '#ef4444', pants: '#374151', accessory: 'glasses' }, lines: ['الأدوات هنا قابلة للكسر! يمكنك أيضاً شراء سنارة الصيد من عندي.'], actionLabel: '🛠️ شراء الأدوات', action: () => { closeDialogue(); openModal('tools-vendor-modal'); } },
-      { id: 'npc_sami', name: 'سامي', role: 'معمل الصهر', zone: 'lobby', x: 5 * TILE, y: 12.2 * TILE, houseX: 3.5 * TILE, houseY: 10 * TILE, houseName: 'أفران سامي', roofColor: '#dc2626', app: { skin: '#f1c27d', hair: '#2b1d14', shirt: '#f59e0b', pants: '#1e3a8a', accessory: 'scarf' }, lines: ['أحضر لي المعادن الخام وسأصهرها لك مقابل الذهب والدولار الوهمي!'], actionLabel: '🔥 فتح الأفران', action: () => { closeDialogue(); openModal('furnace-vendor-modal'); } },
+      { id: 'npc_sami', name: 'سامي', role: 'معمل الصهر', zone: 'lobby', x: 5 * TILE, y: 12.2 * TILE, houseX: 3.5 * TILE, houseY: 10 * TILE, houseName: 'أفران سامي', roofColor: '#dc2626', app: { skin: '#f1c27d', hair: '#2b1d14', shirt: '#f59e0b', pants: '#1e3a8a', accessory: 'scarf' }, lines: ['أحضر لي المعادن الخام وسأصهرها لك مقابل الذهب والدولار !'], actionLabel: '🔥 فتح الأفران', action: () => { closeDialogue(); openModal('furnace-vendor-modal'); } },
       { id: 'npc_tareq', name: 'طارق', role: 'الأراضي والمناجم', zone: 'lobby', x: 19 * TILE, y: 12.2 * TILE, houseX: 17.5 * TILE, houseY: 10 * TILE, houseName: 'مكتب طارق', roofColor: '#0284c7', app: { skin: '#a66b46', hair: '#2b1d14', shirt: '#3b82f6', pants: '#374151', accessory: 'hat' }, lines: ['وسّع مزرعتك واشترِ المزيد من الأراضي والأشجار ومناجم المعادن!'], actionLabel: '🏗️ شراء الأراضي', action: () => { closeDialogue(); openModal('land-vendor-modal'); } },
       { id: 'npc_rashed', name: 'راشد', role: 'ترقية المزرعة', zone: 'lobby', x: 12 * TILE, y: 4.2 * TILE, houseX: 10.5 * TILE, houseY: 1.9 * TILE, houseName: 'محطة الترقية', roofColor: '#9333ea', app: { skin: '#fde0b8', hair: '#38bdf8', shirt: '#8b5cf6', pants: '#581c87', accessory: 'crown' }, lines: ['كل ترقية للمزرعة تزيد طاقتك وتسرّع النمو وتجدد الموارد.'], actionLabel: '🚀 ترقية المزرعة', action: () => { closeDialogue(); openModal('upgrade-vendor-modal'); } }
     ];
@@ -1142,7 +1141,7 @@ renderSavedAccountsList();
           { id: 'lp_3', npc: 'بطاقة LandPass', title: 'صهر متقدم', desc: 'اصهر 3 معادن في الفرن', type: 'smelt', goal: 3, rewardGold: 500, rewardPxl: 10, rewardUsd: 0.08, rewardXp: 180 }
         ],
         notifications: [{ time: 'الآن', msg: 'مرحباً بك في مزرعتك! لشراء سنارة صيد أو مناجم توجه إلى القرية.', read: false }],
-        lastWeeklyGift: 0, txs: [{ time: 'الآن', desc: 'مكافأة البداية', amount: '+150 GOLD' }]
+        lastWeeklyGift: 0, txs: [{ time: 'الآن', desc: 'مكافأة البداية', amount: '+50 GOLD' }]
       };
     }
 
@@ -1327,10 +1326,10 @@ renderSavedAccountsList();
               <span>${locked ? '🔒' : cr.emoji}</span><span>${cr.name}</span>
               <span class="text-[10px] px-1.5 py-0.5 rounded ${locked ? 'bg-red-900 text-red-200' : 'bg-emerald-900 text-emerald-200'}">Lv ${reqLv}</span>
             </div>
-            <div class="text-xs font-extrabold text-emerald-300">بيع: ${cr.sellGold}🪙 ${cr.sellPxl ? `+${cr.sellPxl}💎` : ''} • ${cr.growSec}ث</div>
+            <div class="text-xs font-extrabold text-emerald-300">بيع: ${cr.sellGold}🟡${cr.sellPxl ? `+${cr.sellPxl}💎` : ''} • ${cr.growSec}ث</div>
           </div>
           <div class="flex flex-col gap-1 shrink-0">
-            <button onclick="window.buySeed('${cr.id}')" ${locked ? 'disabled' : ''} class="pixel-btn ${locked ? 'pixel-btn-neutral' : 'pixel-btn-green'} px-2.5 py-1 text-xs">${locked ? `🔒 Lv ${reqLv}` : `شراء ${cr.seedCost}🪙`}</button>
+            <button onclick="window.buySeed('${cr.id}')" ${locked ? 'disabled' : ''} class="pixel-btn ${locked ? 'pixel-btn-neutral' : 'pixel-btn-green'} px-2.5 py-1 text-xs">${locked ? `🔒 Lv ${reqLv}` : `شراء ${cr.seedCost}🟡`}</button>
             <button onclick="window.equipSeed('${cr.id}')" ${locked ? 'disabled' : ''} class="pixel-btn ${locked ? 'pixel-btn-neutral' : 'pixel-btn-amber'} px-2.5 py-0.5 text-[11px]">تجهيز (${state.seeds[cr.id] || 0})</button>
           </div>
         </div>`;
@@ -1356,7 +1355,7 @@ renderSavedAccountsList();
         return `<div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50 ${locked ? 'border-red-500/70 opacity-85' : 'border-amber-500/80'}">
           <div><b class="text-sm text-amber-300">${locked ? '🔒' : t.emoji} ${t.name} <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-amber-200">Lv ${reqLv}</span></b>
           <div class="text-xs font-bold text-emerald-300">المتانة الحالية: ${state.tools[t.id]}/${state.toolsMax[t.id]}</div></div>
-          <button onclick="window.buyTool('${t.id}', ${t.cost}, ${t.maxDur})" ${locked ? 'disabled' : ''} class="pixel-btn ${locked ? 'pixel-btn-neutral' : 'pixel-btn-gold'} px-3 py-1.5 text-xs">${locked ? `🔒 Lv ${reqLv}` : `شراء (${t.cost}🪙)`}</button>
+          <button onclick="window.buyTool('${t.id}', ${t.cost}, ${t.maxDur})" ${locked ? 'disabled' : ''} class="pixel-btn ${locked ? 'pixel-btn-neutral' : 'pixel-btn-gold'} px-3 py-1.5 text-xs">${locked ? `🔒 Lv ${reqLv}` : `شراء (${t.cost}🟡)`}</button>
         </div>`;
       }).join('');
     }
@@ -1371,12 +1370,12 @@ renderSavedAccountsList();
     function renderFurnaceVendor() {
       const el = document.getElementById('furnace-vendor-content');
       if (!state.hasFurnace) {
-        el.innerHTML = `<div class="pixel-card p-4 text-center bg-slate-900 text-amber-50"><div class="text-4xl mb-2">🔥</div><b class="text-orange-300 text-base">فرن صهر المعادن الفضائي</b><p class="text-xs font-bold text-amber-100 my-2">يسمح لك بطهي وصهر المعادن الخام لتحويلها إلى ذهب وأجزاء من الدولار الوهمي ($).</p><button onclick="window.buyFurnace()" class="pixel-btn pixel-btn-amber px-4 py-2 text-sm">شراء الفرن (1800🪙)</button></div>`;
+        el.innerHTML = `<div class="pixel-card p-4 text-center bg-slate-900 text-amber-50"><div class="text-4xl mb-2">🔥</div><b class="text-orange-300 text-base">فرن صهر المعادن  </b><p class="text-xs font-bold text-amber-100 my-2">يسمح لك بطهي وصهر المعادن الخام لتحويلها إلى ذهب وأجزاء من الدولار  ($).</p><button onclick="window.buyFurnace()" class="pixel-btn pixel-btn-amber px-4 py-2 text-sm">شراء الفرن (1800🟡)</button></div>`;
         return;
       }
       const list = MINERALS.filter(m => (state.inventory[m.id] || 0) > 0);
       el.innerHTML = `<div class="text-xs font-black text-emerald-300 mb-1">✅ لديك فرن صهر نشط! اختر معدناً لصهره:</div>` +
-        (list.length ? list.map(m => `<div class="pixel-card p-2.5 flex justify-between items-center bg-slate-900 text-amber-50"><div class="flex items-center gap-2">${getMineralSvg(m, 30)}<b class="text-amber-200">${m.name} (×${state.inventory[m.id]})</b></div><button onclick="window.smeltMineral('${m.id}')" class="pixel-btn pixel-btn-amber px-3 py-1 text-xs">صهر ➜ +${m.smeltGold}🪙 ${m.smeltUsd ? `+${m.smeltUsd}$` : ''}</button></div>`).join('') : '<div class="text-center font-bold text-amber-200 bg-slate-900/80 p-4 rounded-lg">لا توجد معادن خام في حقيبتك حالياً.</div>');
+        (list.length ? list.map(m => `<div class="pixel-card p-2.5 flex justify-between items-center bg-slate-900 text-amber-50"><div class="flex items-center gap-2">${getMineralSvg(m, 30)}<b class="text-amber-200">${m.name} (×${state.inventory[m.id]})</b></div><button onclick="window.smeltMineral('${m.id}')" class="pixel-btn pixel-btn-amber px-3 py-1 text-xs">صهر ➜ +${m.smeltGold}🟡 ${m.smeltUsd ? `+${m.smeltUsd}$` : ''}</button></div>`).join('') : '<div class="text-center font-bold text-amber-200 bg-slate-900/80 p-4 rounded-lg">لا توجد معادن خام في حقيبتك حالياً.</div>');
     }
     function buyFurnace() { if (state.gold < 1800) { showToast('تحتاج 1,800 GOLD!'); return; } state.gold -= 1800; state.hasFurnace = true; addTx('شراء فرن صهر', '-1800 GOLD'); saveGame(); renderHud(); renderFurnaceVendor(); }
     function smeltMineral(id) {
@@ -1391,16 +1390,16 @@ renderSavedAccountsList();
     function renderLandVendor() {
       const plotCost = 1400 + state.plots.length * 650, nodeCost = 2200 + state.resourceNodes.length * 950;
       document.getElementById('land-vendor-content').innerHTML = `
-        <div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50"><div><b class="text-emerald-300">🟫 قطعة أرض زراعية فضائية جديدة</b><div class="text-xs font-bold text-amber-100">تملك حالياً: ${state.plots.length} / 20</div></div><button onclick="window.buyPlot(${plotCost})" ${state.plots.length >= 20 ? 'disabled' : ''} class="pixel-btn pixel-btn-green px-3 py-1.5 text-xs">شراء (${plotCost}🪙)</button></div>
-        <div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50"><div><b class="text-cyan-300">🌳 شجرة خشب فضائي جديدة</b><div class="text-xs font-bold text-amber-100">توضع تلقائياً في مزرعتك</div></div><button onclick="window.buyResourceNode('wood', ${nodeCost})" class="pixel-btn pixel-btn-blue px-3 py-1.5 text-xs">شراء (${nodeCost}🪙)</button></div>
-        <div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50"><div><b class="text-amber-300">💎 منجم معادن نادرة (ألماس/ذهب)</b><div class="text-xs font-bold text-amber-100">يتجدد تلقائياً بعد الجمع</div></div><button onclick="window.buyResourceNode('diamond', ${nodeCost + 2400})" class="pixel-btn pixel-btn-gold px-3 py-1.5 text-xs">شراء (${nodeCost + 2400}🪙)</button></div>`;
+        <div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50"><div><b class="text-emerald-300">🟫 قطعة أرض زراعية فضائية جديدة</b><div class="text-xs font-bold text-amber-100">تملك حالياً: ${state.plots.length} / 20</div></div><button onclick="window.buyPlot(${plotCost})" ${state.plots.length >= 20 ? 'disabled' : ''} class="pixel-btn pixel-btn-green px-3 py-1.5 text-xs">شراء (${plotCost}🟡)</button></div>
+        <div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50"><div><b class="text-cyan-300">🌳 شجرة خشب فضائي جديدة</b><div class="text-xs font-bold text-amber-100">توضع تلقائياً في مزرعتك</div></div><button onclick="window.buyResourceNode('wood', ${nodeCost})" class="pixel-btn pixel-btn-blue px-3 py-1.5 text-xs">شراء (${nodeCost}🟡)</button></div>
+        <div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50"><div><b class="text-amber-300">💎 منجم معادن نادرة (ألماس/ذهب)</b><div class="text-xs font-bold text-amber-100">يتجدد تلقائياً بعد الجمع</div></div><button onclick="window.buyResourceNode('diamond', ${nodeCost + 2400})" class="pixel-btn pixel-btn-gold px-3 py-1.5 text-xs">شراء (${nodeCost + 2400}🟡)</button></div>`;
     }
     function buyPlot(cost) { if (state.gold < cost || state.plots.length >= 20) return; state.gold -= cost; state.plots.push({ status: 'empty', watered: false, crop: null, plantedAt: 0, growDuration: 0 }); addTx('شراء أرض زراعية', `-${cost} GOLD`); saveGame(); renderHud(); renderLandVendor(); }
     function buyResourceNode(mineralId, cost) { if (state.gold < cost) return; state.gold -= cost; state.resourceNodes.push({ id: 'rn_' + Date.now(), mineralId, x: (2 + Math.random() * 16) * TILE, y: (6 + Math.random() * 7) * TILE, respawnAt: 0 }); addTx(`شراء منبع ${mineralId}`, `-${cost} GOLD`); saveGame(); renderHud(); renderLandVendor(); }
 
     function renderUpgradeVendor() {
       const cost = 2500 + (state.farmLevel - 1) * 1800;
-      document.getElementById('upgrade-vendor-content').innerHTML = `<div class="pixel-card p-4 text-center bg-slate-900 text-amber-50"><div class="text-4xl mb-2">🚀</div><b class="text-lg text-purple-300">مستوى مزرعتك الحالي: Lv ${state.farmLevel}</b><p class="text-xs font-bold text-amber-100 my-2">كل ترقية تزيد الطاقة القصوى +20 وتسرّع نمو النباتات وتجدد المعادن بنسبة 15%!</p><button onclick="window.upgradeFarm(${cost})" class="pixel-btn pixel-btn-purple px-5 py-2.5 text-sm">ترقية المزرعة (${cost}🪙)</button></div>`;
+      document.getElementById('upgrade-vendor-content').innerHTML = `<div class="pixel-card p-4 text-center bg-slate-900 text-amber-50"><div class="text-4xl mb-2">🚀</div><b class="text-lg text-purple-300">مستوى مزرعتك الحالي: Lv ${state.farmLevel}</b><p class="text-xs font-bold text-amber-100 my-2">كل ترقية تزيد الطاقة القصوى +20 وتسرّع نمو النباتات وتجدد المعادن بنسبة 15%!</p><button onclick="window.upgradeFarm(${cost})" class="pixel-btn pixel-btn-purple px-5 py-2.5 text-sm">ترقية المزرعة (${cost}🟡)</button></div>`;
     }
     function upgradeFarm(cost) { if (state.gold < cost) return; state.gold -= cost; state.farmLevel += 1; state.maxEnergy += 20; state.energy = state.maxEnergy; addTx(`ترقية المزرعة Lv ${state.farmLevel}`, `-${cost} GOLD`); pushNotif(`🚀 تم ترقية مزرعتك إلى المستوى ${state.farmLevel}!`); playHarvestSound(); saveGame(); renderHud(); renderUpgradeVendor(); }
 
@@ -1789,16 +1788,16 @@ renderSavedAccountsList();
       const ownedMetals = MINERALS.filter(m => (state.inventory[m.id] || 0) > 0);
       const mHtml = (ownedMetals.length ? ownedMetals : MINERALS.slice(0, 6)).map(m => {
         const cnt = state.inventory[m.id] || 0, rInfo = RARITY_LABELS[m.rarity] || RARITY_LABELS.common;
-        return `<div class="pixel-card p-3 text-center bg-slate-900 text-white border-amber-500/70"><div class="flex justify-center">${getMineralSvg(m, 44)}</div><div class="text-xs font-black mt-1 text-amber-200">${m.name}</div><div class="text-[11px] font-extrabold" style="color:${rInfo.color}">${rInfo.ar}</div><div class="text-sm font-black text-cyan-300">×${cnt}</div>${cnt > 0 ? `<div class="flex gap-1 justify-center mt-1.5"><button onclick="window.sellInvItem('${m.id}',${m.value},0,1)" class="pixel-btn pixel-btn-gold px-2 py-0.5 text-[11px]">بيع 1 (${m.value}🪙)</button><button onclick="window.sellInvItem('${m.id}',${m.value},0,${cnt})" class="pixel-btn pixel-btn-green px-2 py-0.5 text-[11px]">الكل</button></div>` : ''}</div>`;
+        return `<div class="pixel-card p-3 text-center bg-slate-900 text-white border-amber-500/70"><div class="flex justify-center">${getMineralSvg(m, 44)}</div><div class="text-xs font-black mt-1 text-amber-200">${m.name}</div><div class="text-[11px] font-extrabold" style="color:${rInfo.color}">${rInfo.ar}</div><div class="text-sm font-black text-cyan-300">×${cnt}</div>${cnt > 0 ? `<div class="flex gap-1 justify-center mt-1.5"><button onclick="window.sellInvItem('${m.id}',${m.value},0,1)" class="pixel-btn pixel-btn-gold px-2 py-0.5 text-[11px]">بيع 1 (${m.value}🟡)</button><button onclick="window.sellInvItem('${m.id}',${m.value},0,${cnt})" class="pixel-btn pixel-btn-green px-2 py-0.5 text-[11px]">الكل</button></div>` : ''}</div>`;
       }).join('');
-      const fHtml = FISH_POOL.filter(f => (state.inventory[f.id] || 0) > 0).map(f => `<div class="pixel-card p-3 text-center bg-slate-900 text-white border-sky-500/70"><div class="text-3xl">${f.emoji}</div><div class="text-xs font-black text-sky-200 mt-1">${f.name}</div><div class="text-sm font-black text-cyan-300">×${state.inventory[f.id]}</div><button onclick="window.sellInvItem('${f.id}',${f.value},0,1)" class="pixel-btn pixel-btn-gold mt-1.5 px-2.5 py-1 text-[11px]">بيع (${f.value}🪙)</button></div>`).join('');
+      const fHtml = FISH_POOL.filter(f => (state.inventory[f.id] || 0) > 0).map(f => `<div class="pixel-card p-3 text-center bg-slate-900 text-white border-sky-500/70"><div class="text-3xl">${f.emoji}</div><div class="text-xs font-black text-sky-200 mt-1">${f.name}</div><div class="text-sm font-black text-cyan-300">×${state.inventory[f.id]}</div><button onclick="window.sellInvItem('${f.id}',${f.value},0,1)" class="pixel-btn pixel-btn-gold mt-1.5 px-2.5 py-1 text-[11px]">بيع (${f.value}🟡)</button></div>`).join('');
       const cHtml = Object.keys(state.inventory).filter(k => CROPS[k] && state.inventory[k] > 0).map(k => {
         const cr = CROPS[k], cnt = state.inventory[k];
-        return `<div class="pixel-card p-3 text-center bg-slate-900 text-white border-emerald-500/70"><div class="text-3xl">${cr.emoji}</div><div class="text-xs font-black text-emerald-200 mt-1">${cr.name}</div><div class="text-sm font-black text-amber-300">×${cnt}</div><div class="flex gap-1 justify-center mt-1.5"><button onclick="window.sellInvItem('${k}',${cr.sellGold},${cr.sellPxl},1)" class="pixel-btn pixel-btn-gold px-2 py-0.5 text-[11px]">بيع (${cr.sellGold}🪙)</button><button onclick="window.sellInvItem('${k}',${cr.sellGold},${cr.sellPxl},${cnt})" class="pixel-btn pixel-btn-green px-2 py-0.5 text-[11px]">الكل</button></div></div>`;
+        return `<div class="pixel-card p-3 text-center bg-slate-900 text-white border-emerald-500/70"><div class="text-3xl">${cr.emoji}</div><div class="text-xs font-black text-emerald-200 mt-1">${cr.name}</div><div class="text-sm font-black text-amber-300">×${cnt}</div><div class="flex gap-1 justify-center mt-1.5"><button onclick="window.sellInvItem('${k}',${cr.sellGold},${cr.sellPxl},1)" class="pixel-btn pixel-btn-gold px-2 py-0.5 text-[11px]">بيع (${cr.sellGold}🟡)</button><button onclick="window.sellInvItem('${k}',${cr.sellGold},${cr.sellPxl},${cnt})" class="pixel-btn pixel-btn-green px-2 py-0.5 text-[11px]">الكل</button></div></div>`;
       }).join('');
       const toolsHtml = TOOLS_SHOP.map(t => {
         const cur = state.tools[t.id] || 0, max = state.toolsMax[t.id] || t.maxDur, refund = Math.max(5, Math.floor(t.cost * 0.45));
-        return `<div class="pixel-card p-3 flex items-center justify-between gap-2 bg-slate-900 text-white border-amber-500/60"><div class="flex items-center gap-2.5"><span class="text-3xl">${t.emoji}</span><div><div class="text-sm font-black text-amber-200">${t.name}</div><div class="text-xs font-bold text-emerald-300">المتانة: ${cur}/${max}</div></div></div><button onclick="window.sellTool('${t.id}',${refund})" ${cur <= 0 ? 'disabled' : ''} class="pixel-btn pixel-btn-amber px-3 py-1.5 text-xs">بيع الأداة (+${refund}🪙)</button></div>`;
+        return `<div class="pixel-card p-3 flex items-center justify-between gap-2 bg-slate-900 text-white border-amber-500/60"><div class="flex items-center gap-2.5"><span class="text-3xl">${t.emoji}</span><div><div class="text-sm font-black text-amber-200">${t.name}</div><div class="text-xs font-bold text-emerald-300">المتانة: ${cur}/${max}</div></div></div><button onclick="window.sellTool('${t.id}',${refund})" ${cur <= 0 ? 'disabled' : ''} class="pixel-btn pixel-btn-amber px-3 py-1.5 text-xs">بيع الأداة (+${refund}🟡)</button></div>`;
       }).join('');
       document.getElementById('inventory-content').innerHTML = `
         <div class="text-sm font-black text-amber-200 bg-slate-900/90 px-3 py-1.5 rounded-lg border border-emerald-500/50">🌿 بيع النباتات والمحاصيل:</div>
@@ -1844,7 +1843,7 @@ renderSavedAccountsList();
       const mins = Math.floor(state.playtimeSec / 60);
       document.getElementById('playtime-content').innerHTML = PLAYTIME_MILESTONES.map(m => {
         const claimed = state.claimedPlaytime.includes(m.id), ready = mins >= m.minutes && !claimed;
-        return `<div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50"><div><b class="text-sm text-purple-300">${m.label}</b><div class="text-xs font-bold text-amber-100">+${m.gold}🪙 +${m.pxl}💎 +${m.usd}$</div></div><button onclick="window.claimPlaytime('${m.id}')" ${!ready ? 'disabled' : ''} class="pixel-btn pixel-btn-green px-3 py-1 text-xs">${claimed ? 'تم ✔' : ready ? 'استلام!' : `${m.minutes - mins}د متبقية`}</button></div>`;
+        return `<div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50"><div><b class="text-sm text-purple-300">${m.label}</b><div class="text-xs font-bold text-amber-100">+${m.gold}🟡+${m.pxl}💎 +${m.usd}$</div></div><button onclick="window.claimPlaytime('${m.id}')" ${!ready ? 'disabled' : ''} class="pixel-btn pixel-btn-green px-3 py-1 text-xs">${claimed ? 'تم ✔' : ready ? 'استلام!' : `${m.minutes - mins}د متبقية`}</button></div>`;
       }).join('');
     }
     function claimPlaytime(id) {
@@ -1862,7 +1861,7 @@ renderSavedAccountsList();
     function convertGoldToUsd() {
       if (state.gold < 1000) { showToast('تحتاج 1,000 GOLD على الأقل للتحويل إلى 0.10$!'); return; }
       state.gold -= 1000; state.usd = Number((state.usd + 0.10).toFixed(3));
-      addTx('تحويل إلى دولار وهمي', '-1000G ➜ +0.10$'); saveGame(); renderHud(); renderWallet(); showToast('💵 تم التحويل بنجاح! +0.10$ وهمي');
+      addTx('تحويل إلى دولار ', '-1000G ➜ +0.10$'); saveGame(); renderHud(); renderWallet(); showToast('💵تم التحويل بنجاح! +0.10');
     }
 
     function renderWallet() {
@@ -1919,7 +1918,7 @@ renderSavedAccountsList();
       if (type === 'gold') { state.gold -= amt; target.gold += amt; }
       else if (type === 'pxl') { state.pxl -= amt; target.pxl += amt; }
       else { if ((state.seeds[type] || 0) < amt) return; state.seeds[type] -= amt; target.seeds[type] = (target.seeds[type] || 0) + amt; }
-      await cloudSaveAccount(target); updateQuestProgress('gift'); saveGame(); renderHud(); closeModal('gift-modal'); showToast(`🎀 تم إرسال الهدية إلى @${to}!`);
+      await cloudSaveAccount(target); updateQuestProgress('gift'); saveGame(); renderHud(); closeModal('gift-modal'); showToast(`🎁 تم إرسال الهدية إلى @${to}!`);
     }
 
     function toggleChat(force = false) {
@@ -2031,7 +2030,7 @@ renderSavedAccountsList();
       <div id="energy-ad-slot" class="bg-slate-950 border-2 border-amber-400 rounded-lg p-4 text-xs font-black text-cyan-200">
         جاري عرض الإعلان...
       </div>
-      <div class="text-sm font-black text-amber-300">الباقي: <span id="energy-ad-timer">10</span> ثانية</div>
+      <div class="text-sm font-black text-amber-300">الباقي: <span id="energy-ad-timer">30</span> ثانية</div>
       <button id="energy-ad-claim-btn" disabled onclick="window.claimEnergyAdReward()" class="pixel-btn pixel-btn-green py-2 text-xs">
         🎁 استلام +25 طاقة
       </button>
@@ -2071,10 +2070,10 @@ renderSavedAccountsList();
         alert(`استنى ${Math.ceil((60000 - (Date.now() - last)) / 1000)} ثانية.`);
         return;
       }
-      adLeft = 10;
+      adLeft = 30;
       const timerEl = document.getElementById('energy-ad-timer');
       const claimBtn = document.getElementById('energy-ad-claim-btn');
-      if (timerEl) timerEl.textContent = '10';
+      if (timerEl) timerEl.textContent = '30';
       if (claimBtn) claimBtn.disabled = true;
       document.getElementById('energy-ad-modal')?.classList.remove('hidden');
       clearInterval(adTimer);
