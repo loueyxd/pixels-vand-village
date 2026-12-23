@@ -1797,9 +1797,7 @@ renderSavedAccountsList();
       ctx.fillStyle = '#1d4f2b';
       ctx.fillRect(0, 0, viewW, viewH);
       if (!state) return;
-      if (state.zone === 'farm' && typeof window.drawFarmIslandDesign === 'function') {
-        window.drawFarmIslandDesign(ctx, now);
-      }
+      
 
       let vx = 0, vy = 0;
 
@@ -2195,11 +2193,15 @@ renderSavedAccountsList();
     });
 
     let lastTime = performance.now();
-    function gameLoop(now) {
+        function gameLoop(now) {
       const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now;
       drawWorld(dt, now);
+      if (typeof state !== 'undefined' && state && state.zone === 'farm' && typeof ctx !== 'undefined' && ctx && typeof window.drawFarmIslandDesign === 'function') {
+        window.drawFarmIslandDesign(ctx, now);
+      }
       requestAnimationFrame(gameLoop);
     }
+
 
     window.addEventListener('load', () => {
       initFirebase(); resizeCanvas(); requestAnimationFrame(gameLoop);
@@ -2635,17 +2637,17 @@ renderSavedAccountsList();
       drawTree(padX + islW * 0.84, padY + 125, '#d97706', 1.15);
     };
 
-    // ربط تلقائي مع drawWorld إذا كانت موجودة (مع الحفاظ على اللاعب والكيانات فوقها)
-    const origDrawWorld = window.drawWorld;
-    if (typeof origDrawWorld === 'function') {
-      window.drawWorld = function (dt, now) {
-        if (typeof ctx !== 'undefined' && ctx && typeof state !== 'undefined' && state && state.zone === 'farm') {
-          window.drawFarmIslandDesign(ctx, now);
-        }
-        return origDrawWorld.apply(this, arguments);
-      };
+    // إذا كانت موجودة (مع الحفاظ على اللاعب والكيانات فوقها) ربط تلقائي مع drawWorld //
+const origDrawWorld = window.drawWorld;
+if (typeof origDrawWorld === 'function') {
+  window.drawWorld = function (dt, now) {
+    if (typeof ctx !== 'undefined' && ctx && typeof state !== 'undefined' && state && state.zone === 'farm') {
+      window.drawFarmIslandDesign(ctx, now);
     }
-  })();
+    return origDrawWorld.apply(this, arguments);
+  };
+}
+
 </script>
 
 
