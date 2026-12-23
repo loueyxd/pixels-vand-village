@@ -1205,12 +1205,15 @@ renderSavedAccountsList();
     }
 
     function renderSavedAccountsList() {
-      const list = Object.values(memoryAccounts);
-      const wrap = document.getElementById('saved-accounts-wrap');
-      if (!list.length) { wrap.classList.add('hidden'); return; }
-      wrap.classList.remove('hidden');
-      document.getElementById('saved-accounts-list').innerHTML = list.map(a => `<button onclick="document.getElementById('login-username').value='${window.safeLower(a.username)}'" class="px-2 py-1 rounded bg-slate-800 border border-cyan-500 text-[11px] font-black text-cyan-200">👤 ${window.safeLower(a.username)}</button>`).join('');
-    }
+  const wrap = document.getElementById('saved-accounts-wrap');
+  const listEl = document.getElementById('saved-accounts-list');
+  if (!wrap || !listEl) return;
+  const list = Object.values(memoryAccounts);
+  if (!list.length) { wrap.classList.add('hidden'); return; }
+  wrap.classList.remove('hidden');
+  listEl.innerHTML = list.map(a => `<button onclick="document.getElementById('login-username')...`).join('');
+}
+
 
     document.getElementById('reg-username').addEventListener('input', async (e) => {
       const val = window.safeLower(e.target.value).trim();
