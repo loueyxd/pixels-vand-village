@@ -2637,16 +2637,7 @@ renderSavedAccountsList();
       drawTree(padX + islW * 0.84, padY + 125, '#d97706', 1.15);
     };
 
-    // إذا كانت موجودة (مع الحفاظ على اللاعب والكيانات فوقها) ربط تلقائي مع drawWorld //
-const origDrawWorld = window.drawWorld;
-if (typeof origDrawWorld === 'function') {
-  window.drawWorld = function (dt, now) {
-    if (typeof ctx !== 'undefined' && ctx && typeof state !== 'undefined' && state && state.zone === 'farm') {
-      window.drawFarmIslandDesign(ctx, now);
-    }
-    return origDrawWorld.apply(this, arguments);
-  };
-}
+   
 
 </script>
 
