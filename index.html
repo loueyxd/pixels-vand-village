@@ -1379,13 +1379,32 @@ renderSavedAccountsList();
       }).join('');
     }
     function buyTool(id, cost, maxDur) {
-      const reqLv = getToolRequiredLevel(id);
-      if ((state.level || 1) < reqLv) { showToast(`🔒 تحتاج إلى المستوى ${reqLv} لشراء هذه الأداة!`); return; }
-      if (state.gold < cost) { showToast('لا تملك GOLD كافياً!'); return; }
-      state.gold -= cost; state.tools[id] = maxDur; state.toolsMax[id] = maxDur;
-      addTx(`شراء أداة ${id}`, `-${cost} GOLD`); playCoinSound(); saveGame(); renderHud(); renderToolsVendor(); showToast('✅ تم شراء أداة جديدة بمتانة كاملة!');
-    }
+  const reqLv = getToolRequiredLevel(id);
 
+  if ((state.level || 1) < reqLv) {
+    showToast(`🔒 تحتاج إلى المستوى ${reqLv} لشراء هذه الأداة!`);
+    return;
+  }
+
+  if (state.gold < cost) {
+    showToast('لا تملك GOLD كافياً!');
+    return;
+  }
+
+  const extraDurability = Number(maxDur) || 20;
+
+  state.gold -= cost;
+  state.tools[id] = (Number(state.tools[id]) || 0) + extraDurability;
+  state.toolsMax[id] = (Number(state.toolsMax[id]) || 0) + extraDurability;
+
+  addTx(`شراء أداة ${id}`, `-${cost} GOLD`);
+  playCoinSound();
+  saveGame();
+  renderHud();
+  renderToolsVendor();
+
+  showToast(`✅ زادت متانة الأداة بـ ${extraDurability} استعمال!`);
+}
     function renderFurnaceVendor() {
       const el = document.getElementById('furnace-vendor-content');
       if (!state.hasFurnace) {
@@ -2434,14 +2453,29 @@ function renderQuests() {
       document.getElementById('hud-pxl').textContent = state.pxl;
       document.getElementById('hud-usd').textContent = `${state.usd.toFixed(2)}$`;
       ['hoe', 'water', 'pickaxe', 'rod'].forEach(t => {
-        const el = document.getElementById(`dur-${t}`), btn = document.querySelector(`.tool-btn[data-tool="${t}"]`);
-        const reqLv = getToolRequiredLevel(t), locked = (state.level || 1) < reqLv;
-        if (btn) btn.style.opacity = locked ? '0.55' : '1';
-        if (!el) return;
-        const cur = state.tools[t] || 0, max = state.toolsMax[t] || 15;
-        el.textContent = locked ? `🔒Lv${reqLv}` : `${cur}/${max}`;
-        el.className = locked ? 'text-[9px] font-black text-amber-300' : (cur === 0 ? 'text-[9px] font-black text-red-400' : 'text-[9px] font-black text-emerald-300');
-      });
+  const el = document.getElementById(`dur-${t}`);
+  const btn = document.querySelector(`.tool-btn[data-tool="${t}"]`);
+
+  const reqLv = getToolRequiredLevel(t);
+  const locked = (state.level || 1) < reqLv;
+
+  const cur = Number(state.tools[t]) || 0;
+  const max = state.toolsMax[t] || 20;
+
+  if (btn) {
+    btn.hidden = cur <= 0;
+    btn.style.opacity = locked ? '0.55' : '1';
+  }
+
+  if (el) {
+    el.textContent = locked ? `🔒Lv${reqLv}` : `${cur}/${max}`;
+    el.className = locked
+      ? 'text-[9px] font-black text-amber-300'
+      : (cur <= 0
+          ? 'text-[9px] font-black text-red-400'
+          : 'text-[9px] font-black text-emerald-300');
+  }
+});
       const cr = CROPS[activeSeedId] || CROPS.seed_1;
       document.getElementById('toolbar-seed-emoji').textContent = cr.emoji;
       document.getElementById('toolbar-seed-name').textContent = cr.name;
