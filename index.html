@@ -1665,8 +1665,8 @@ renderSavedAccountsList();
           if (wx >= px && wx <= px + TILE && wy >= py && wy <= py + TILE) { interactPlot(i, px + TILE / 2, py + TILE / 2); return; }
         }
       }
-      player.targetX = Math.max(TILE, Math.min(WORLD_W - TILE, wx));
-      player.targetY = Math.max(TILE * 2, Math.min(WORLD_H - TILE, wy));
+      // الحركة بأزرار التحكم فقط
+// النقر على الأرض لا يحرّك الشخصية
     });
 
     canvas.addEventListener('pointermove', e => {
