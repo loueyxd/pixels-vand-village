@@ -1881,9 +1881,108 @@ renderSavedAccountsList();
         ctx.font = 'bold 13px Cairo'; ctx.textAlign = 'center'; ctx.fillStyle = '#fef3c7';
         ctx.fillText(moveMode ? '✥ بركة الصيد' : '🎣 بركة الصيد', px, py + 58);
       } else {
+        // ساحة اللوبي: قرية خضراء دافئة مستوحاة من ألعاب المزارع Pixel Art
         const cx = WORLD_W / 2, cy = WORLD_H / 2;
-        ctx.fillStyle = '#d6b37c'; ctx.fillRect(cx - 44, TILE * 2, 88, WORLD_H - TILE * 4); ctx.fillRect(TILE * 2, cy - 38, WORLD_W - TILE * 4, 76);
-        ctx.beginPath(); ctx.arc(cx, cy, 52, 0, Math.PI * 2); ctx.fillStyle = '#0284c7'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#1e293b'; ctx.stroke();
+
+        // أرض عشبية أكثر طبيعية مع مربعات عشب متناوبة
+        ctx.fillStyle = '#69b84f';
+        ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+        for (let r = 0; r < WORLD_ROWS; r++) {
+          for (let c = 0; c < WORLD_COLS; c++) {
+            if ((r + c) % 2 === 0) {
+              ctx.fillStyle = '#75c456';
+              ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
+            }
+            if ((r * 7 + c * 11) % 9 === 0) {
+              ctx.fillStyle = 'rgba(39, 112, 48, 0.13)';
+              ctx.fillRect(c * TILE + 8, r * TILE + 12, 13, 4);
+              ctx.fillRect(c * TILE + 24, r * TILE + 29, 8, 3);
+            }
+          }
+        }
+
+        // حدّ القرية الخشبي مع حافة عشب
+        ctx.strokeStyle = '#2f7139'; ctx.lineWidth = 18;
+        ctx.strokeRect(TILE * 1.15, TILE * 1.45, WORLD_W - TILE * 2.3, WORLD_H - TILE * 2.7);
+        ctx.strokeStyle = '#8b552d'; ctx.lineWidth = 8;
+        ctx.strokeRect(TILE * 1.15, TILE * 1.45, WORLD_W - TILE * 2.3, WORLD_H - TILE * 2.7);
+        ctx.strokeStyle = '#c58a4b'; ctx.lineWidth = 2;
+        ctx.strokeRect(TILE * 1.15 + 5, TILE * 1.45 + 5, WORLD_W - TILE * 2.3 - 10, WORLD_H - TILE * 2.7 - 10);
+
+        // طرق ترابية متقاطعة مع حواف حجرية
+        ctx.fillStyle = '#8a6744';
+        ctx.fillRect(cx - 51, TILE * 2, 102, WORLD_H - TILE * 4);
+        ctx.fillRect(TILE * 2, cy - 46, WORLD_W - TILE * 4, 92);
+        ctx.fillStyle = '#d8b783';
+        ctx.fillRect(cx - 44, TILE * 2, 88, WORLD_H - TILE * 4);
+        ctx.fillRect(TILE * 2, cy - 39, WORLD_W - TILE * 4, 78);
+
+        // تفاصيل صغيرة في الطريق كأنها بلاطات ترابية
+        ctx.save();
+        ctx.globalAlpha = 0.2;
+        ctx.fillStyle = '#fff1c2';
+        for (let i = 0; i < 34; i++) {
+          const x = TILE * 2 + ((i * 83) % Math.max(1, WORLD_W - TILE * 4));
+          const y = cy - 32 + ((i * 19) % 64);
+          ctx.fillRect(x, y, 8 + (i % 4) * 3, 3);
+        }
+        for (let i = 0; i < 16; i++) {
+          const x = cx - 34 + ((i * 13) % 68);
+          const y = TILE * 2 + ((i * 47) % Math.max(1, WORLD_H - TILE * 4));
+          ctx.fillRect(x, y, 3, 9);
+        }
+        ctx.restore();
+
+        // ساحة دائرية صغيرة حول البركة
+        ctx.beginPath(); ctx.arc(cx, cy, 72, 0, Math.PI * 2);
+        ctx.fillStyle = '#b98b58'; ctx.fill();
+        ctx.lineWidth = 5; ctx.strokeStyle = '#76502f'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, 62, 0, Math.PI * 2);
+        ctx.fillStyle = '#168dcc'; ctx.fill();
+        ctx.lineWidth = 4; ctx.strokeStyle = '#e8c78e'; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(cx - 17, cy - 17, 20, 8, -0.35, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(220,245,255,0.42)'; ctx.fill();
+
+        // أشجار صغيرة على أطراف الساحة بعيداً عن بيوت التجار
+        const lobbyTree = (x, y, tone = '#2f8b45') => {
+          ctx.fillStyle = '#80502c'; ctx.fillRect(x - 6, y + 2, 12, 25);
+          ctx.fillStyle = '#236b39';
+          ctx.fillRect(x - 25, y - 22, 50, 27);
+          ctx.fillRect(x - 18, y - 35, 36, 18);
+          ctx.fillStyle = tone;
+          ctx.fillRect(x - 19, y - 29, 38, 19);
+          ctx.fillRect(x - 11, y - 40, 23, 14);
+          ctx.fillStyle = 'rgba(190, 235, 125, 0.8)';
+          ctx.fillRect(x - 10, y - 31, 8, 5);
+          ctx.fillRect(x + 8, y - 19, 7, 4);
+        };
+        lobbyTree(TILE * 2.2, TILE * 6.5, '#54a84d');
+        lobbyTree(TILE * 2.3, TILE * 8.8, '#398e48');
+        lobbyTree(TILE * 21.8, TILE * 6.5, '#63ad4b');
+        lobbyTree(TILE * 21.7, TILE * 8.8, '#398e48');
+
+        // زهور وأعشاب متناثرة على أطراف الطرق
+        for (let i = 0; i < 54; i++) {
+          const x = TILE * 2 + ((i * 97 + 23) % Math.max(1, WORLD_W - TILE * 4));
+          const y = TILE * 2 + ((i * 59 + 17) % Math.max(1, WORLD_H - TILE * 4));
+          const onPath = (Math.abs(x - cx) < 58) || (Math.abs(y - cy) < 55);
+          const nearCenterPond = Math.hypot(x - cx, y - cy) < 88;
+          if (onPath || nearCenterPond) continue;
+          ctx.fillStyle = i % 3 === 0 ? '#fff0a6' : (i % 3 === 1 ? '#f6a8c7' : '#fff7e6');
+          ctx.fillRect(x, y, 5, 5);
+          ctx.fillStyle = '#328447'; ctx.fillRect(x + 2, y + 5, 2, 5);
+        }
+
+        // أعمدة إنارة خشبية صغيرة عند مدخل الساحة
+        for (const lx of [cx - 112, cx + 112]) {
+          const ly = cy - 100;
+          ctx.fillStyle = '#704525'; ctx.fillRect(lx - 3, ly, 6, 34);
+          ctx.fillStyle = '#f5d66d'; ctx.fillRect(lx - 9, ly - 12, 18, 15);
+          ctx.fillStyle = '#fff2b2'; ctx.fillRect(lx - 5, ly - 9, 10, 8);
+          ctx.fillStyle = '#8b552d'; ctx.fillRect(lx - 12, ly - 14, 24, 4);
+        }
+
+        // اللاعبون الآخرون في اللوبي
         Object.values(onlinePlayers).forEach(op => {
           if (!op || window.safeLower(op.username) === state.username || op.zone !== 'lobby') return;
           drawPixelCharacter(ctx, op.x, op.y, op.appearance, 1, 0);
