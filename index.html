@@ -2449,6 +2449,19 @@ function renderQuests() {
       renderBadges();
     }
 
+    function sellTool(toolId, refund) {
+  if ((state.tools[toolId] || 0) <= 0) return;
+
+  state.tools[toolId] = 0;
+  state.gold += refund;
+
+  addTx(`بيع أداة ${toolId}`, `+${refund} GOLD`);
+  showToast(`🛠️ تم بيع الأداة مقابل +${refund} GOLD`);
+
+  saveGame();
+  renderHud();
+  renderInventory();
+}
     Object.assign(window, {
       switchAuthTab, initiateRegister, initiateLogin, resend2FACode, cancel2FA, verify2FA, logout,
       toggleMusic, setDeviceMode, openModal, closeModal, setShopTier, renderSeedVendor, buySeed, equipSeed,
