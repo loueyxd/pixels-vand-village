@@ -2183,7 +2183,7 @@ renderSavedAccountsList();
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${toolsHtml}</div>`;
     }
 
-    function function sellInvItem(k, g, p, qty = 1) {
+    function sellInvItem(k, g, p, qty = 1) {
   const cur = state.inventory[k] || 0;
   if (cur <= 0) return;
 
