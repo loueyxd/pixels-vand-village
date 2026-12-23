@@ -1085,14 +1085,14 @@ renderSavedAccountsList();
       { id: 'q_gift', npc: 'ياسين', title: 'كرم الأصدقاء', desc: 'أرسل هدية لصديقك', type: 'gift', goal: 1, rewardGold: 100, rewardPxl: 2, rewardUsd: 0.01, rewardXp: 50 }
     ];
 
-    const PLAYTIME_MILESTONES = [
-      { id: 'pt_10', minutes: 10, label: 'العب 10 دقائق', gold: 60, pxl: 1, usd: 0.001 },
-      { id: 'pt_30', minutes: 30, label: 'العب 30 دقائق', gold: 150, pxl: 2, usd: 0.002 },
-      { id: 'pt_60', minutes: 60, label: 'العب 60 دقائق', gold: 350, pxl: 5, usd: 0.005 },
-      { id: 'pt_120', minutes: 120, label: 'العب 120 دقائق', gold: 500, pxl: 7, usd: 0.01 }
-      { id: 'pt_240', minutes: 240, label: 'العب 240 دقائق', gold: 600, pxl: 8, usd: 0.011 }
-      { id: 'pt_360', minutes: 360, label: 'العب 360 دقائق', gold: 700, pxl: 10, usd: 0.012 }
-    ];
+    cconst PLAYTIME_MILESTONES = [
+  { id: 'pt_10',  minutes: 10,  label: 'العب 10 دقائق',  gold: 60,  pxl: 1,  usd: 0.001 },
+  { id: 'pt_30',  minutes: 30,  label: 'العب 30 دقائق',  gold: 150, pxl: 2,  usd: 0.002 },
+  { id: 'pt_60',  minutes: 60,  label: 'العب 60 دقائق',  gold: 350, pxl: 5,  usd: 0.005 },
+  { id: 'pt_120', minutes: 120, label: 'العب 120 دقائق', gold: 500, pxl: 7,  usd: 0.01  },
+  { id: 'pt_240', minutes: 240, label: 'العب 240 دقائق', gold: 600, pxl: 8,  usd: 0.011 },
+  { id: 'pt_360', minutes: 360, label: 'العب 360 دقائق', gold: 700, pxl: 10, usd: 0.012 }
+];
 
     const NPCS = [
       { id: 'npc_salem', name: 'العم سالم', role: 'مرشد المزرعة', zone: 'farm', x: 3.5 * TILE, y: 4.5 * TILE, houseX: 2 * TILE, houseY: 2.2 * TILE, houseName: 'كوخ الإرشاد', roofColor: '#d97706', app: { skin: '#f1c27d', hair: '#d1d5db', shirt: '#16a34a', pants: '#78350f', accessory: 'hat' }, lines: ['مرحباً بك في مزرعة بيكسل! ابدأ بحرث الأراضي الثلاث وسقيها.', 'لشراء البذور أو سنارة الصيد أو المناجم، توجه إلى القرية.'], actionLabel: '📜 فتح المهام', action: () => { closeDialogue(); openModal('quests-modal'); } },
