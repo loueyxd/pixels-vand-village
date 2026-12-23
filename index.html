@@ -1572,20 +1572,100 @@ renderSavedAccountsList();
     }
     window.addEventListener('resize', resizeCanvas);
 
-    function drawSpaceStationHouse(c, npc) {
-      if (npc.houseX === undefined || npc.houseY === undefined) return;
-      const hx = npc.houseX, hy = npc.houseY;
-      c.save();
-      c.fillStyle = '#fef3c7'; c.fillRect(hx, hy + 22, 74, 46);
-      c.strokeStyle = '#3b2210'; c.lineWidth = 3; c.strokeRect(hx, hy + 22, 74, 46);
-      c.fillStyle = npc.roofColor || '#d97706'; c.fillRect(hx - 6, hy, 86, 24); c.strokeRect(hx - 6, hy, 86, 24);
-      c.fillStyle = '#0284c7'; c.fillRect(hx + 28, hy + 38, 18, 30); c.strokeRect(hx + 28, hy + 38, 18, 30);
-      if (npc.houseName) {
-        c.fillStyle = '#451a03'; c.fillRect(hx - 8, hy - 20, 90, 18);
-        c.font = 'bold 10px Cairo'; c.textAlign = 'center'; c.fillStyle = '#fef3c7'; c.fillText(npc.houseName, hx + 37, hy - 7);
-      }
-      c.restore();
-    }
+function drawSpaceStationHouse(c, npc) {
+  if (npc.houseX === undefined || npc.houseY === undefined) return;
+
+  const hx = npc.houseX;
+  const hy = npc.houseY;
+
+  c.save();
+  c.imageSmoothingEnabled = false;
+
+  // ظل البيت
+  c.fillStyle = 'rgba(30, 50, 25, 0.25)';
+  c.fillRect(hx - 5, hy + 62, 90, 9);
+
+  // المدخنة
+  c.fillStyle = '#9b5940';
+  c.fillRect(hx + 58, hy - 18, 13, 27);
+  c.fillStyle = '#d58b65';
+  c.fillRect(hx + 55, hy - 21, 19, 6);
+  c.fillStyle = '#713d32';
+  c.fillRect(hx + 61, hy - 14, 7, 5);
+
+  // السقف بطبقات Pixel Art
+  c.fillStyle = '#713b25';
+  c.fillRect(hx - 9, hy + 10, 92, 17);
+
+  c.fillStyle = npc.roofColor || '#c96b35';
+  c.fillRect(hx - 5, hy + 5, 84, 17);
+  c.fillRect(hx + 3, hy - 2, 68, 10);
+  c.fillRect(hx + 13, hy - 9, 48, 9);
+  c.fillRect(hx + 23, hy - 14, 28, 7);
+
+  // تفاصيل السقف
+  c.fillStyle = 'rgba(255, 220, 150, 0.35)';
+  c.fillRect(hx + 8, hy + 7, 8, 5);
+  c.fillRect(hx + 27, hy - 5, 7, 4);
+  c.fillRect(hx + 52, hy + 8, 12, 4);
+
+  // الجدران
+  c.fillStyle = '#8b542f';
+  c.fillRect(hx + 1, hy + 21, 72, 46);
+
+  c.fillStyle = '#f4d49a';
+  c.fillRect(hx + 5, hy + 25, 64, 38);
+
+  // ألواح خشبية
+  c.fillStyle = '#d8ad70';
+  c.fillRect(hx + 7, hy + 35, 60, 3);
+  c.fillRect(hx + 7, hy + 49, 60, 3);
+  c.fillRect(hx + 7, hy + 60, 60, 3);
+
+  // النافذة اليسرى
+  c.fillStyle = '#70452d';
+  c.fillRect(hx + 10, hy + 32, 17, 17);
+  c.fillStyle = '#62c9e9';
+  c.fillRect(hx + 13, hy + 35, 11, 11);
+  c.fillStyle = '#e9faff';
+  c.fillRect(hx + 14, hy + 36, 4, 4);
+  c.fillStyle = '#70452d';
+  c.fillRect(hx + 18, hy + 35, 2, 11);
+  c.fillRect(hx + 13, hy + 40, 11, 2);
+
+  // الباب
+  c.fillStyle = '#704126';
+  c.fillRect(hx + 35, hy + 39, 19, 28);
+  c.fillStyle = '#a9683d';
+  c.fillRect(hx + 38, hy + 42, 13, 22);
+  c.fillStyle = '#f4cf68';
+  c.fillRect(hx + 48, hy + 53, 3, 3);
+
+  // نافذة صغيرة فوق الباب
+  c.fillStyle = '#70452d';
+  c.fillRect(hx + 39, hy + 27, 12, 9);
+  c.fillStyle = '#77d7f2';
+  c.fillRect(hx + 42, hy + 29, 6, 5);
+
+  // إطار البيت
+  c.strokeStyle = '#51301e';
+  c.lineWidth = 2;
+  c.strokeRect(hx + 1, hy + 21, 72, 46);
+
+  // لوحة اسم البيت
+  if (npc.houseName) {
+    c.fillStyle = '#51301e';
+    c.fillRect(hx - 8, hy - 35, 90, 17);
+    c.fillStyle = '#fef3c7';
+    c.font = 'bold 10px Cairo';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(npc.houseName, hx + 37, hy - 26);
+  }
+
+  c.restore();
+}
+
 
     function drawPixelCharacter(c, x, y, app, scaleFactor = 1, bob = 0) {
       const a = app || { skin: '#fde0b8', hair: '#38bdf8', shirt: '#3b82f6', pants: '#1e3a8a', accessory: 'hat' };
