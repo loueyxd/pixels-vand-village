@@ -2473,7 +2473,7 @@ renderSavedAccountsList();
 
     window.drawFarmIslandDesign = function (ctx, now) {
       const t = (now || performance.now()) * 0.001;
-      const w = WORLD_W, h = WORLD_H;
+      const w = 24 * 48, h = 16 * 48;
       const px = Math.max(34, w * 0.075), py = Math.max(30, h * 0.075);
       const iw = w - px * 2, ih = h - py * 2, topH = ih * 0.76;
 
