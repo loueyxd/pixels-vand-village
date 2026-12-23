@@ -2215,9 +2215,8 @@ renderSavedAccountsList();
   renderHud();
   renderInventory();
 }
-    }
 
-    function renderQuests() {
+function renderQuests() {
       const passBanner = state.hasLandPass
         ? `<div class="pixel-card p-3 bg-emerald-950/90 border-emerald-400 flex items-center justify-between"><div><b class="text-emerald-300 text-sm">🎟️ بطاقة LandPass مفعّلة</b></div><span class="px-2.5 py-1 rounded bg-emerald-500 text-slate-950 text-xs font-black">نشط</span></div>`
         : `<div class="pixel-card p-3 bg-slate-900 border-amber-400 flex flex-wrap items-center justify-between gap-2"><div><b class="text-amber-300 text-sm">🎟️ بطاقة LandPass الحصرية</b></div><button onclick="window.buyLandPass()" class="pixel-btn pixel-btn-gold px-3 py-1.5 text-xs">شراء LandPass (0.50$)</button></div>`;
