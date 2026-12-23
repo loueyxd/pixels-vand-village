@@ -1426,12 +1426,33 @@ renderSavedAccountsList();
     }
 
     function renderLandVendor() {
-      const plotCost = 500, woodCost = 500, nodeCost = 1000;
-      document.getElementById('land-vendor-content').innerHTML = `
-        <div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50"><div><b class="text-emerald-300">🟫 قطعة أرض زراعية جديدة</b><div class="text-xs font-bold text-amber-100">تملك حالياً: ${state.plots.length} / 20</div></div><button onclick="window.buyPlot(${plotCost})" ${state.plots.length >= 1000 ? 'disabled' : ''} class="pixel-btn pixel-btn-green px-3 py-1.5 text-xs">شراء (${plotCost}🟡)</button></div>
-        <div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50"><div><b class="text-cyan-300">🌳 شجرة خشب  جديدة</b><div class="text-xs font-bold text-amber-100">توضع تلقائياً في مزرعتك</div></div><button onclick="window.buyResourceNode('wood', ${nodeCost})" class="pixel-btn pixel-btn-blue px-3 py-1.5 text-xs">شراء (${nodeCost}🟡)</button></div>
-        <div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50"><div><b class="text-amber-300">💎 منجم معادن نادرة (ألماس/ذهب)</b><div class="text-xs font-bold text-amber-100">يتجدد تلقائياً بعد الجمع</div></div><button onclick="window.buyResourceNode('diamond', ${nodeCost + 2400})" class="pixel-btn pixel-btn-gold px-3 py-1.5 text-xs">شراء (${nodeCost + 2400}🟡)</button></div>`;
-    }
+  const plotCost = 500, woodCost = 500, nodeCost = 1000;
+
+  document.getElementById('land-vendor-content').innerHTML = `
+    <div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50">
+      <div>
+        <b class="text-emerald-300">🟫 قطعة أرض زراعية جديدة</b>
+        <div class="text-xs font-bold text-amber-100">تملك حالياً: ${state.plots.length} / 1000</div>
+      </div>
+      <button onclick="window.buyPlot(${plotCost})" ${state.plots.length >= 1000 ? 'disabled' : ''} class="pixel-btn pixel-btn-green px-3 py-1.5 text-xs">شراء (${plotCost}🟡)</button>
+    </div>
+
+    <div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50">
+      <div>
+        <b class="text-cyan-300">🌳 شجرة خشب جديدة</b>
+        <div class="text-xs font-bold text-amber-100">توضع تلقائياً في مزرعتك</div>
+      </div>
+      <button onclick="window.buyResourceNode('wood', ${woodCost})" class="pixel-btn pixel-btn-blue px-3 py-1.5 text-xs">شراء (${woodCost}🟡)</button>
+    </div>
+
+    <div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50">
+      <div>
+        <b class="text-amber-300">💎 منجم معادن نادرة (ألماس/ذهب)</b>
+        <div class="text-xs font-bold text-amber-100">يتجدد تلقائياً بعد الجمع</div>
+      </div>
+      <button onclick="window.buyResourceNode('diamond', ${nodeCost + 2400})" class="pixel-btn pixel-btn-gold px-3 py-1.5 text-xs">شراء (${nodeCost + 2400}🟡)</button>
+    </div>`;
+}
     function buyPlot(cost) { if (state.gold < cost || state.plots.length >= 20) return; state.gold -= cost; state.plots.push({ status: 'empty', watered: false, crop: null, plantedAt: 0, growDuration: 0 }); addTx('شراء أرض زراعية', `-${cost} GOLD`); saveGame(); renderHud(); renderLandVendor(); }
     function buyResourceNode(mineralId, cost) { if (state.gold < cost) return; state.gold -= cost; state.resourceNodes.push({ id: 'rn_' + Date.now(), mineralId, x: (2 + Math.random() * 16) * TILE, y: (6 + Math.random() * 7) * TILE, respawnAt: 0 }); addTx(`شراء منبع ${mineralId}`, `-${cost} GOLD`); saveGame(); renderHud(); renderLandVendor(); }
 
