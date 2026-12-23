@@ -727,6 +727,9 @@ async function initFirebase() {
   try {
     const app = initializeApp(firebaseConfig);
     db = getFirestore(app);
+            window.__pxlDb = db;
+        window.dispatchEvent(new Event('pxl:firebase-ready'));
+
     auth = getAuth(app);
     await signInAnonymously(auth);
     user = auth.currentUser;
