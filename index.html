@@ -1053,7 +1053,7 @@ if (!safe.fishingState || typeof safe.fishingState !== 'object' || Array.isArray
   ][i],
   emoji: ['🌾', '🪱', '🍞', '🐛', '🌽', '🪰', '🧀', '🦐', '🐟', '🥚'][i % 10],
   level: i + 1,
-  price: 20 + (i * 18),
+  cost: 20 + (i * 18),
   waitSec: 5 + (i * 2),
   luck: 1 + (i * 0.035)
 }));
@@ -1361,7 +1361,7 @@ function claimFishing() {
   renderHud();
   renderBaitVendor();
 }
-    function updateFishingCountdown() {
+  function updateFishingCountdown() {
   const el = document.getElementById('fishing-countdown');
   const btn = document.getElementById('fishing-claim-btn');
 
@@ -1427,6 +1427,13 @@ function startFishingCountdown() {
   { id: 'pt_240', minutes: 240, label: 'العب 240 دقائق', gold: 600, pxl: 8,  usd: 0.011 },
   { id: 'pt_360', minutes: 360, label: 'العب 360 دقائق', gold: 700, pxl: 10, usd: 0.012 },
 ];
+    window.buyBait = buyBait;
+window.selectBait = selectBait;
+window.renderBaitVendor = renderBaitVendor;
+window.startFishing = startFishing;
+window.claimFishing = claimFishing;
+window.interactFishingPond = interactFishingPond;
+window.closeModal = closeModal;
 
     const NPCS = [
       { id: 'npc_salem', name: 'العم سالم', role: 'مرشد المزرعة', zone: 'farm', x: 3.5 * TILE, y: 4.5 * TILE, houseX: 2 * TILE, houseY: 2.2 * TILE, houseName: 'كوخ الإرشاد', roofColor: '#d97706', app: { skin: '#f1c27d', hair: '#d1d5db', shirt: '#16a34a', pants: '#78350f', accessory: 'hat' }, lines: ['مرحباً بك في مزرعة بيكسل! ابدأ بحرث الأراضي الثلاث وسقيها.', 'لشراء البذور أو سنارة الصيد أو المناجم، توجه إلى القرية.'], actionLabel: '📜 فتح المهام', action: () => { closeDialogue(); openModal('quests-modal'); } },
@@ -2838,8 +2845,7 @@ function closeModal(id) {
   if (el) el.classList.add('hidden');
   playModalSound(false);
 }
-    function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.add('hidden'); playModalSound(false); }
-
+    
     function renderInventory() {
       const ownedMetals = MINERALS.filter(m => (state.inventory[m.id] || 0) > 0);
       const mHtml = (ownedMetals.length ? ownedMetals : MINERALS.slice(0, 6)).map(m => {
@@ -3543,16 +3549,5 @@ function renderQuests() {
         };
   })();
 </script>
-
-<script>
-window.buyBait = buyBait;
-window.selectBait = selectBait;
-window.renderBaitVendor = renderBaitVendor;
-window.startFishing = startFishing;
-window.claimFishing = claimFishing;
-window.interactFishingPond = interactFishingPond;
-</script>
-
-
 </body>
 </html>
