@@ -475,6 +475,37 @@
       </div>
     </div>
   </div>
+  <!-- نافذة الصيد -->
+<div id="fishing-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+  <div class="pixel-box w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
+
+    <div class="flex items-center justify-between px-4 py-3 border-b border-cyan-500/40 bg-slate-800">
+      <h2 class="text-lg font-black text-cyan-300">🎣 بحيرة الصيد</h2>
+      <button onclick="window.closeModal('fishing-modal')" class="pixel-btn pixel-btn-red px-2.5 py-1 text-xs">✖</button>
+    </div>
+
+    <div class="p-3 overflow-y-auto flex flex-col gap-3">
+
+      <div class="pixel-card p-3 bg-slate-900 text-center text-amber-50">
+        <div class="text-3xl">🎣 🐟 🌊</div>
+        <b class="text-cyan-300">حالة الصيد</b>
+        <p id="fishing-countdown" class="text-sm mt-2">ما كاش صيد جاري</p>
+        <button id="fishing-claim-btn" disabled onclick="window.claimFishing()" class="pixel-btn pixel-btn-green px-4 py-2 mt-2 text-xs">
+          🎁 استلام السمكة
+        </button>
+      </div>
+
+      <div class="pixel-card p-3 bg-slate-900 text-amber-50">
+        <b class="text-amber-300">🪱 الطُعم المختار</b>
+        <div id="bait-vendor-content" class="mt-2 flex flex-col gap-2"></div>
+        <button onclick="window.startFishing()" class="pixel-btn pixel-btn-gold w-full py-2 mt-3 text-xs">
+          🎣 ابدأ الصيد
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
 
   <!-- ==================== 6. بائع البذور ==================== -->
   <div id="seed-vendor-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
@@ -831,31 +862,98 @@ renderSavedAccountsList();
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
-    function sanitizeAccountState(acc) {
-      const safe = { ...(acc || {}) };
-      safe.username = window.safeLower(safe.username).trim().replace(/[^a-z0-9_]/g, '').slice(0, 16);
-      safe.email = window.safeLower(safe.email).trim();
-      safe.level = Math.max(1, Math.min(999, Math.floor(Number(safe.level) || 1)));
-      safe.farmLevel = Math.max(1, Math.min(100, Math.floor(Number(safe.farmLevel) || 1)));
-      safe.maxEnergy = Math.max(60, Math.min(1000, Math.floor(Number(safe.maxEnergy) || 60)));
-      safe.energy = Math.max(0, Math.min(safe.maxEnergy, Number(safe.energy) || 0));
-      safe.gold = Math.max(0, Math.min(100000000, Math.floor(Number(safe.gold) || 0)));
-      safe.pxl = Math.max(0, Math.min(1000000, Math.floor(Number(safe.pxl) || 0)));
-      safe.usd = Math.max(0, Math.min(100000, Number((Number(safe.usd) || 0).toFixed(3))));
-      safe.playtimeSec = Math.max(0, Math.floor(Number(safe.playtimeSec) || 0));
-      if (!Array.isArray(safe.plots) || safe.plots.length === 0) {
-        safe.plots = Array.from({ length: 3 }, () => ({ status: 'empty', watered: false, crop: null, plantedAt: 0, growDuration: 0 }));
-      } else {
-        safe.plots = safe.plots.slice(0, 20);
-      }
-      if (!Array.isArray(safe.notifications)) safe.notifications = [];
-      if (!Array.isArray(safe.txs)) safe.txs = [];
-      if (!Array.isArray(safe.friends)) safe.friends = ['sara_farm'];
-      if (!safe.seeds || typeof safe.seeds !== 'object') safe.seeds = { seed_1: 4 };
-      if (!safe.inventory || typeof safe.inventory !== 'object') safe.inventory = {};
-      if (!Array.isArray(safe.resourceNodes)) safe.resourceNodes = [];
-      return safe;
-    }
+    
+function sanitizeAccountState(acc) {
+  const safe = { ...(acc || {}) };
+
+  safe.username = window.safeLower(safe.username).trim().replace(/[^a-z0-9_]/g, '').slice(0, 16);
+  safe.email = window.safeLower(safe.email).trim();
+
+  safe.level = Math.max(1, Math.min(999, Math.floor(Number(safe.level) || 1)));
+  safe.farmLevel = Math.max(1, Math.min(100, Math.floor(Number(safe.farmLevel) || 1)));
+
+  safe.maxEnergy = Math.max(60, Math.min(1000, Math.floor(Number(safe.maxEnergy) || 60)));
+  safe.energy = Math.max(0, Math.min(safe.maxEnergy, Number(safe.energy) || 0));
+
+  safe.gold = Math.max(0, Math.min(100000000, Math.floor(Number(safe.gold) || 0)));
+  safe.pxl = Math.max(0, Math.min(1000000, Math.floor(Number(safe.pxl) || 0)));
+  safe.usd = Math.max(0, Math.min(100000, Number((Number(safe.usd) || 0).toFixed(3))));
+  safe.playtimeSec = Math.max(0, Math.floor(Number(safe.playtimeSec) || 0));
+
+  if (!Array.isArray(safe.plots) || safe.plots.length === 0) {
+    safe.plots = Array.from({ length: 3 }, () => ({
+      status: 'empty',
+      watered: false,
+      crop: null,
+      plantedAt: 0,
+      growDuration: 0
+    }));
+  } else {
+    safe.plots = safe.plots.slice(0, 20);
+  }
+
+  if (!Array.isArray(safe.notifications)) safe.notifications = [];
+  if (!Array.isArray(safe.txs)) safe.txs = [];
+  if (!Array.isArray(safe.friends)) safe.friends = ['sara_farm'];
+
+  if (!safe.seeds || typeof safe.seeds !== 'object' || Array.isArray(safe.seeds)) {
+    safe.seeds = { seed_1: 4 };
+  }
+
+  if (!safe.inventory || typeof safe.inventory !== 'object' || Array.isArray(safe.inventory)) {
+  safe.inventory = {};
+}
+  if (!Array.isArray(safe.resourceNodes)) safe.resourceNodes = [];
+
+  // 🎣 بيانات الطُعم
+  if (!safe.baitInventory || typeof safe.baitInventory !== 'object' || Array.isArray(safe.baitInventory)) {
+    safe.baitInventory = {};
+  }
+
+  safe.baitInventory = Object.fromEntries(
+    Object.entries(safe.baitInventory).map(([id, qty]) => [
+      id,
+      Math.max(0, Math.min(100000, Math.floor(Number(qty) || 0)))
+    ])
+  );
+  if (typeof safe.selectedBait !== 'string') {
+  safe.selectedBait = 'bait_1';
+}
+
+if (!safe.fishingState || typeof safe.fishingState !== 'object' || Array.isArray(safe.fishingState)) {
+  safe.fishingState = null;
+}
+
+  // الطُعم المختار
+  safe.selectedBait = typeof safe.selectedBait === 'string'
+    ? safe.selectedBait
+    : 'bait_1';
+
+  // 🎣 حالة الصيد الجاري
+  if (!safe.fishingState || typeof safe.fishingState !== 'object' || Array.isArray(safe.fishingState)) {
+    safe.fishingState = null;
+  } else {
+    const fs = safe.fishingState;
+
+    const validFish = Array.isArray(FISH_POOL) &&
+      FISH_POOL.some(f => f.id === fs.fishId);
+
+    const validBait = Array.isArray(BAIT_POOL) &&
+      BAIT_POOL.some(b => b.id === fs.baitId);
+
+    const finishAt = Number(fs.finishAt);
+
+    safe.fishingState = validFish && validBait && Number.isFinite(finishAt) && finishAt > 0
+      ? {
+          fishId: fs.fishId,
+          baitId: fs.baitId,
+          finishAt: finishAt
+        }
+      : null;
+  }
+
+  return safe;
+}
 
     async function cloudUpdatePresence() {
       if (!state || !isCloudReady || !user) return;
@@ -939,6 +1037,28 @@ renderSavedAccountsList();
       { id: 'void_gem', name: 'جوهرة', color: '#7e22ce', accent: '#38bdf8', rarity: 'legendary', chance: 0.003, value: 1200, respawn: 140, smeltGold: 3500, smeltUsd: 0.25 }
     ];
 
+    const BAIT_POOL = Array.from({ length: 50 }, (_, i) => ({
+  id: `bait_${i + 1}`,
+  name: [
+    'طُعم الحبوب', 'دودة الأرض', 'خبز الصياد', 'يرقات صغيرة', 'ذرة حلوة',
+    'دودة حمراء', 'عجينة السمك', 'حشرات مائية', 'روبيان صغير', 'بيض السمك',
+    'دودة ذهبية', 'طُعم لامع', 'يرقات فضية', 'سمك صغير', 'دودة زرقاء',
+    'طُعم الأعماق', 'روبيان ذهبي', 'حشرات نادرة', 'عجينة ملكية', 'دودة كريستالية',
+    'طُعم اللؤلؤ', 'يرقات سحرية', 'سمك متوهج', 'دودة زمردية', 'طُعم المحيط',
+    'روبيان أسطوري', 'بيض ذهبي', 'دودة قمرية', 'طُعم النجوم', 'حشرات كونية',
+    'لؤلؤة البحر', 'دودة بلورية', 'طُعم التنين', 'يرقات بنفسجية', 'سمك فضائي',
+    'دودة نيزكية', 'طُعم المجرة', 'روبيان ملكي', 'بيض كريستالي', 'دودة أسطورية',
+    'طُعم الشفق', 'لؤلؤة نادرة', 'حشرات فضائية', 'طُعم الظلام', 'دودة الشمس',
+    'طُعم المذنب', 'قلب المحيط', 'طُعم الأبعاد', 'دودة الأبدية', 'الطُعم الأسطوري'
+  ][i],
+  emoji: ['🌾', '🪱', '🍞', '🐛', '🌽', '🪰', '🧀', '🦐', '🐟', '🥚'][i % 10],
+  level: i + 1,
+  price: 20 + (i * 18),
+  waitSec: 5 + (i * 2),
+  luck: 1 + (i * 0.035)
+}));
+
+let fishingUiTimer = null;
     const RARITY_LABELS = {
       common: { ar: 'شائع', color: '#cbd5e1' },
       uncommon: { ar: 'غير شائع', color: '#4ade80' },
@@ -1065,13 +1185,231 @@ renderSavedAccountsList();
       return tool ? (tool.reqLevel || 1) : 1;
     }
 
-    const FISH_POOL = [
-      { id: 'fish_carp', name: 'سمك شبوط', emoji: '🐟', chance: 0.45, value: 25, rarity: 'common' },
-      { id: 'fish_trout', name: 'سمك سلمون مرقط', emoji: '🐠', chance: 0.30, value: 45, rarity: 'uncommon' },
-      { id: 'fish_puffer', name: 'سمكة منتفخة', emoji: '🐡', chance: 0.15, value: 85, rarity: 'rare' },
-      { id: 'fish_squid', name: 'حبار نادر', emoji: '🦑', chance: 0.08, value: 150, rarity: 'epic' },
-      { id: 'fish_golden', name: 'سمكة ذهبية أسطورية', emoji: '🦈', chance: 0.02, value: 320, rarity: 'legendary' }
-    ];
+    const BAIT_POOL = [
+  'دودة الأرض','خبز طازج','ذرة صفراء','يرقة صغيرة','عجينة السمك',
+  'دودة حمراء','حشرة مائية','روبيان صغير','بيض السمك','طحالب',
+  'دودة ذهبية','خبز بالعسل','ذرة ذهبية','يرقة نادرة','عجينة ملكية',
+  'روبيان ذهبي','حشرة مضيئة','دودة سحرية','بيض نادر','طحالب زرقاء',
+  'طُعم فضي','طُعم بلوري','طُعم لامع','دودة قمرية','يرقة زرقاء',
+  'روبيان ملكي','طُعم زمردي','طُعم ياقوتي','طُعم ألماسي','دودة أسطورية',
+  'طُعم التنين','طُعم النيزك','طُعم البرق','طُعم الجليد','طُعم النار',
+  'طُعم المحيط','طُعم الأعماق','طُعم الشبح','طُعم النجوم','طُعم القمر',
+  'طُعم الشمس','طُعم الملك','طُعم الإمبراطور','طُعم الأسطورة','طُعم الكريستال',
+  'طُعم المجرة','طُعم الزمن','طُعم التنين الذهبي','طُعم الأسطوري الأكبر','طُعم الخلود'
+].map((name, i) => ({
+  id: `bait_${i + 1}`,
+  name,
+  level: i + 1,
+  cost: 20 + i * 18,
+  waitSec: 5 + i * 2,
+  luck: 1 + i * 0.035
+}));
+    let fishingUiTimer = null;
+
+function getBait(id) {
+  return BAIT_POOL.find(b => b.id === id);
+}
+
+function buyBait(id, qty = 1) {
+  if (!state) return;
+  const bait = getBait(id);
+  qty = Math.max(1, Math.min(100, Math.floor(Number(qty) || 1)));
+
+  if (!bait || state.level < bait.level) {
+    showToast('🔒 هذا الطُعم مقفل!');
+    return;
+  }
+
+  const total = bait.cost * qty;
+  if (state.gold < total) {
+    showToast('❌ الذهب غير كافٍ!');
+    return;
+  }
+
+  state.gold -= total;
+  state.baitInventory = state.baitInventory || {};
+  state.baitInventory[id] = (state.baitInventory[id] || 0) + qty;
+
+  saveGame();
+  renderHud();
+  renderBaitVendor();
+  showToast(`✅ اشتريت ${qty} من ${bait.name}`);
+}
+
+function selectBait(id) {
+  if (!state || !getBait(id)) return;
+  if (!(state.baitInventory?.[id] > 0)) {
+    showToast('اشترِ هذا الطُعم أولاً!');
+    return;
+  }
+
+  state.selectedBait = id;
+  saveGame();
+  renderBaitVendor();
+}
+
+function renderBaitVendor() {
+  const el = document.getElementById('bait-vendor-content');
+  if (!el || !state) return;
+
+  state.baitInventory = state.baitInventory || {};
+  const selected = getBait(state.selectedBait) || BAIT_POOL[0];
+
+  el.innerHTML = `
+    <div class="pixel-card p-3 bg-slate-900 text-amber-50">
+      <b class="text-amber-300">🎣 متجر الطُعوم</b>
+      <p class="text-xs mt-1">ذهبك: ${state.gold} 🟡 | الطُعم المختار: ${selected.name}</p>
+      <p class="text-xs mt-1">السنارة: ${state.tools?.rod || 0} استعمال</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      ${BAIT_POOL.map(b => {
+        const qty = state.baitInventory[b.id] || 0;
+        const locked = state.level < b.level;
+        const active = state.selectedBait === b.id;
+        return `
+          <div class="pixel-card p-2 bg-slate-900 text-amber-50">
+            <b class="text-xs text-amber-300">${locked ? '🔒' : '🪱'} ${b.name}</b>
+            <p class="text-[10px] mt-1">Lv ${b.level} | السعر ${b.cost} 🟡 | المخزون: ${qty}</p>
+            <p class="text-[10px]">انتظار: ${b.waitSec} ثانية</p>
+            <div class="flex gap-1 mt-2">
+              <button onclick="window.buyBait('${b.id}',1)" ${locked ? 'disabled' : ''} class="pixel-btn pixel-btn-gold px-2 py-1 text-[10px]">شراء 1</button>
+              <button onclick="window.buyBait('${b.id}',5)" ${locked ? 'disabled' : ''} class="pixel-btn pixel-btn-gold px-2 py-1 text-[10px]">شراء 5</button>
+              <button onclick="window.selectBait('${b.id}')" ${qty <= 0 ? 'disabled' : ''} class="pixel-btn ${active ? 'pixel-btn-green' : 'pixel-btn-neutral'} px-2 py-1 text-[10px]">${active ? 'مختار' : 'اختيار'}</button>
+            </div>
+          </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+    function startFishing() {
+  if (!state) return;
+
+  if ((state.tools?.rod || 0) <= 0) {
+    showToast('🎣 لازم تشري سنارة أو تصلحها!');
+    return;
+  }
+
+  if (state.fishingState) {
+    showToast('⏳ عندك صيد جاري بالفعل!');
+    return;
+  }
+
+  const bait = getBait(state.selectedBait || 'bait_1');
+
+  if (!bait || (state.baitInventory?.[bait.id] || 0) <= 0) {
+    showToast('🪱 ما عندكش طُعم! اشري طُعم أولاً.');
+    return;
+  }
+
+  if (state.level < bait.level) {
+    showToast('🔒 مستواك لا يسمح باستعمال هذا الطُعم!');
+    return;
+  }
+
+  if (state.energy < 4) {
+    showToast('⚡ طاقتك غير كافية!');
+    return;
+  }
+
+  if (!useToolDurability('rod')) return;
+  if (!consumeEnergy(4)) return;
+
+  state.baitInventory[bait.id]--;
+  const fish = rollFishWithBait(bait);
+  state.fishingState = {
+    fishId: fish.id,
+    baitId: bait.id,
+    finishAt: Date.now() + bait.waitSec * 1000
+  };
+
+  saveGame();
+  renderHud();
+  renderBaitVendor();
+  showToast(`🎣 رميت السنارة! انتظر ${bait.waitSec} ثانية.`);
+}
+
+function rollFishWithBait(bait) {
+  const pool = FISH_POOL.map(f => ({
+    ...f,
+    weight: f.chance * (f.rarity === 'common'
+      ? 1
+      : bait.luck)
+  }));
+
+  const total = pool.reduce((s, f) => s + f.weight, 0);
+  let r = Math.random() * total;
+
+  for (const f of pool) {
+    r -= f.weight;
+    if (r <= 0) return f;
+  }
+
+  return pool[0];
+}
+
+function claimFishing() {
+  if (!state?.fishingState) return;
+
+  if (Date.now() < state.fishingState.finishAt) {
+    showToast('⏳ السمكة ما زالت لم تصل!');
+    return;
+  }
+
+  const fish = FISH_POOL.find(f => f.id === state.fishingState.fishId);
+
+  if (!fish) {
+    state.fishingState = null;
+    saveGame();
+    renderBaitVendor();
+    return;
+  }
+
+  state.inventory[fish.id] = (state.inventory[fish.id] || 0) + 1;
+  state.fishingState = null;
+
+  gainXp(12, 16 * TILE, 10.5 * TILE);
+  spawnWorldText(
+    16 * TILE,
+    10.5 * TILE,
+    `+1 ${fish.emoji} ${fish.name}`,
+    (RARITY_LABELS[fish.rarity] || RARITY_LABELS.common).color
+  );
+
+  showToast(`🎉 اصطدت ${fish.name}!`);
+  playFishSound();
+  saveGame();
+  renderHud();
+  renderBaitVendor();
+}
+    function updateFishingCountdown() {
+  const el = document.getElementById('fishing-countdown');
+  const btn = document.getElementById('fishing-claim-btn');
+
+  if (!state?.fishingState) {
+    if (el) el.textContent = 'ما كاش صيد جاري';
+    if (btn) btn.disabled = true;
+    return;
+  }
+
+  const left = Math.max(
+    0,
+    Math.ceil((state.fishingState.finishAt - Date.now()) / 1000)
+  );
+
+  if (el) {
+    el.textContent = left > 0
+      ? `🐟 السمكة في الطريق... ${left} ثانية`
+      : '🎉 السمكة وصلت! استلم صيدك';
+  }
+
+  if (btn) btn.disabled = left > 0;
+}
+
+function startFishingCountdown() {
+  if (fishingUiTimer) clearInterval(fishingUiTimer);
+  updateFishingCountdown();
+  fishingUiTimer = setInterval(updateFishingCountdown, 500);
+}
 
     function rollFish() {
       const total = FISH_POOL.reduce((s, f) => s + f.chance, 0);
@@ -1145,7 +1483,16 @@ renderSavedAccountsList();
         friends: ['sara_farm'], teamId: null,
         tools: { hoe: 20, water: 25, pickaxe: 18, rod: 0 },
         toolsMax: { hoe: 20, water: 25, pickaxe: 18, rod: 15 },
-        hasFurnace: false, seeds: { seed_1: 4, seed_2: 2 }, inventory: {},
+       hasFurnace: false,
+seeds: { seed_1: 4, seed_2: 2 },
+inventory: {},
+baitInventory: { bait_1: 5 },
+selectedBait: 'bait_1',
+fishingState: null,
+// 🎣 نظام الصيد
+baitInventory: { bait_1: 5 },
+selectedBait: 'bait_1',
+fishingState: null,
         plots: Array.from({ length: 3 }, () => ({ status: 'empty', watered: false, crop: null, plantedAt: 0, growDuration: 0 })),
         plotOffsets: Array.from({ length: 20 }, (_, idx) => ({ dx: (idx % 5) * TILE, dy: Math.floor(idx / 5) * TILE })),
         plotsOrigin: { x: 7 * TILE, y: 6 * TILE },
@@ -1336,62 +1683,62 @@ renderSavedAccountsList();
       const list = Object.values(CROPS).filter(cr => {
         const reqLv = getSeedRequiredLevel(cr.id);
         return (currentShopTier === 'all' || cr.tier === currentShopTier) && (!q || cr.name.includes(q)) && reqLv <= playerLevel + 1;
-      });
-      document.getElementById('seed-vendor-content').innerHTML = list.map(cr => {
-        const reqLv = getSeedRequiredLevel(cr.id), locked = playerLevel < reqLv;
-        return `<div class="pixel-card p-2.5 flex items-center justify-between gap-2 bg-slate-900 text-amber-50 ${locked ? 'border-red-500/70 opacity-80' : 'border-amber-500/80'}">
-          <div class="min-w-0">
-            <div class="text-sm font-black text-amber-200 truncate flex items-center gap-1">
-              <span>${locked ? '🔒' : cr.emoji}</span><span>${cr.name}</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded ${locked ? 'bg-red-900 text-red-200' : 'bg-emerald-900 text-emerald-200'}">Lv ${reqLv}</span>
-            </div>
-            <div class="text-xs font-extrabold text-emerald-300">بيع: ${cr.sellGold}🟡${cr.sellPxl ? `+${cr.sellPxl}💎` : ''} • ${cr.growSec}ث</div>
+    });
+    document.getElementById('seed-vendor-content').innerHTML = list.map(cr => {
+      const reqLv = getSeedRequiredLevel(cr.id), locked = playerLevel < reqLv;
+      return `<div class="pixel-card p-2.5 flex items-center justify-between gap-2 bg-slate-900 text-amber-50 ${locked ? 'border-red-500/70 opacity-80' : 'border-amber-500/80'}">
+        <div class="min-w-0">
+          <div class="text-sm font-black text-amber-200 truncate flex items-center gap-1">
+            <span>${locked ? '🔒' : cr.emoji}</span><span>${cr.name}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded ${locked ? 'bg-red-900 text-red-200' : 'bg-emerald-900 text-emerald-200'}">Lv ${reqLv}</span>
           </div>
-          <div class="flex flex-col gap-1 shrink-0">
-            <button onclick="window.buySeed('${cr.id}')" ${locked ? 'disabled' : ''} class="pixel-btn ${locked ? 'pixel-btn-neutral' : 'pixel-btn-green'} px-2.5 py-1 text-xs">${locked ? `🔒 Lv ${reqLv}` : `شراء ${cr.seedCost}🟡`}</button>
-            <button onclick="window.equipSeed('${cr.id}')" ${locked ? 'disabled' : ''} class="pixel-btn ${locked ? 'pixel-btn-neutral' : 'pixel-btn-amber'} px-2.5 py-0.5 text-[11px]">تجهيز (${state.seeds[cr.id] || 0})</button>
-          </div>
-        </div>`;
-      }).join('');
-    }
-    function buySeed(id) {
-      const cr = CROPS[id], reqLv = getSeedRequiredLevel(id);
-      if ((state.level || 1) < reqLv) { showToast(`🔒 تحتاج إلى المستوى ${reqLv} لشراء ${cr.name}!`); return; }
-      if (state.gold < cr.seedCost) { showToast('لا تملك GOLD كافياً!'); return; }
-      state.gold -= cr.seedCost; state.seeds[id] = (state.seeds[id] || 0) + 1;
-      activeSeedId = id; addTx(`شراء ${cr.name}`, `-${cr.seedCost} GOLD`); playCoinSound(); saveGame(); renderHud(); renderSeedVendor();
-    }
-    function equipSeed(id) {
-      const reqLv = getSeedRequiredLevel(id);
-      if ((state.level || 1) < reqLv) { showToast(`🔒 لا يمكنك استعمال ${CROPS[id].name} قبل المستوى ${reqLv}!`); return; }
-      activeSeedId = id; selectTool('seed_active'); renderHud(); closeModal('seed-vendor-modal');
-    }
-
-    function renderToolsVendor() {
-      const playerLevel = (state && state.level) || 1;
-      document.getElementById('tools-vendor-content').innerHTML = TOOLS_SHOP.map(t => {
-        const reqLv = t.reqLevel || 1, locked = playerLevel < reqLv;
-        return `<div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50 ${locked ? 'border-red-500/70 opacity-85' : 'border-amber-500/80'}">
-          <div><b class="text-sm text-amber-300">${locked ? '🔒' : t.emoji} ${t.name} <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-amber-200">Lv ${reqLv}</span></b>
-          <div class="text-xs font-bold text-emerald-300">المتانة الحالية: ${state.tools[t.id]}/${state.toolsMax[t.id]}</div></div>
-          <button onclick="window.buyTool('${t.id}', ${t.cost}, ${t.maxDur})" ${locked ? 'disabled' : ''} class="pixel-btn ${locked ? 'pixel-btn-neutral' : 'pixel-btn-gold'} px-3 py-1.5 text-xs">${locked ? `🔒 Lv ${reqLv}` : `شراء (${t.cost}🟡)`}</button>
-        </div>`;
-      }).join('');
-    }
-    function buyTool(id, cost, maxDur) {
-  const reqLv = getToolRequiredLevel(id);
-
-  if ((state.level || 1) < reqLv) {
-    showToast(`🔒 تحتاج إلى المستوى ${reqLv} لشراء هذه الأداة!`);
-    return;
+          <div class="text-xs font-extrabold text-emerald-300">بيع: ${cr.sellGold}🟡${cr.sellPxl ? `+${cr.sellPxl}💎` : ''} • ${cr.growSec}ث</div>
+        </div>
+        <div class="flex flex-col gap-1 shrink-0">
+          <button onclick="window.buySeed('${cr.id}')" ${locked ? 'disabled' : ''} class="pixel-btn ${locked ? 'pixel-btn-neutral' : 'pixel-btn-green'} px-2.5 py-1 text-xs">${locked ? `🔒 Lv ${reqLv}` : `شراء ${cr.seedCost}🟡`}</button>
+          <button onclick="window.equipSeed('${cr.id}')" ${locked ? 'disabled' : ''} class="pixel-btn ${locked ? 'pixel-btn-neutral' : 'pixel-btn-amber'} px-2.5 py-0.5 text-[11px]">تجهيز (${state.seeds[cr.id] || 0})</button>
+        </div>
+      </div>`;
+    }).join('');
   }
-
-  if (state.gold < cost) {
-    showToast('لا تملك GOLD كافياً!');
-    return;
+  function buySeed(id) {
+    const cr = CROPS[id], reqLv = getSeedRequiredLevel(id);
+    if ((state.level || 1) < reqLv) { showToast(`🔒 تحتاج إلى المستوى ${reqLv} لشراء ${cr.name}!`); return; }
+    if (state.gold < cr.seedCost) { showToast('لا تملك GOLD كافياً!'); return; }
+    state.gold -= cr.seedCost; state.seeds[id] = (state.seeds[id] || 0) + 1;
+    activeSeedId = id; addTx(`شراء ${cr.name}`, `-${cr.seedCost} GOLD`); playCoinSound(); saveGame(); renderHud(); renderSeedVendor();
   }
+  function equipSeed(id) {
+    const reqLv = getSeedRequiredLevel(id);
+    if ((state.level || 1) < reqLv) { showToast(`🔒 لا يمكنك استعمال ${CROPS[id].name} قبل المستوى ${reqLv}!`); return; }
+    activeSeedId = id; selectTool('seed_active'); renderHud(); closeModal('seed-vendor-modal');
+}
 
-  const extraDurability = Number(maxDur) || 20;
+  function renderToolsVendor() {
+    const playerLevel = (state && state.level) || 1;
+    document.getElementById('tools-vendor-content').innerHTML = TOOLS_SHOP.map(t => {
+      const reqLv = t.reqLevel || 1, locked = playerLevel < reqLv;
+      return `<div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50 ${locked ? 'border-red-500/70 opacity-85' : 'border-amber-500/80'}">
+        <div><b class="text-sm text-amber-300">${locked ? '🔒' : t.emoji} ${t.name} <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-amber-200">Lv ${reqLv}</span></b>
+        <div class="text-xs font-bold text-emerald-300">المتانة الحالية: ${state.tools[t.id]}/${state.toolsMax[t.id]}</div></div>
+        <button onclick="window.buyTool('${t.id}', ${t.cost}, ${t.maxDur})" ${locked ? 'disabled' : ''} class="pixel-btn ${locked ? 'pixel-btn-neutral' : 'pixel-btn-gold'} px-3 py-1.5 text-xs">${locked ? `🔒 Lv ${reqLv}` : `شراء (${t.cost}🟡)`}</button>
+      </div>`;
+    }).join('');
+  }
+  function buyTool(id, cost, maxDur) {
+const reqLv = getToolRequiredLevel(id);
+
+if ((state.level || 1) < reqLv) {
+  showToast(`🔒 تحتاج إلى المستوى ${reqLv} لشراء هذه الأداة!`);
+  return;
+}
+
+if (state.gold < cost) {
+  showToast('لا تملك GOLD كافياً!');
+  return;
+}
+
+const extraDurability = Number(maxDur) || 20;
 
   state.gold -= cost;
   state.tools[id] = (Number(state.tools[id]) || 0) + extraDurability;
@@ -1426,36 +1773,130 @@ renderSavedAccountsList();
     }
 
     function renderLandVendor() {
-  const plotCost = 500, woodCost = 500, nodeCost = 500;
+  const plotCost = 500, woodCost = 500, nodeCost = 2900;
+  const availablePlots = Math.max(0, 20 - state.plots.length);
+
+  const plotOptions = [1, 5, 10, 20]
+    .filter(q => q <= availablePlots)
+    .map(q => `<option value="${q}">${q}</option>`).join('');
 
   document.getElementById('land-vendor-content').innerHTML = `
-    <div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50">
-      <div>
-        <b class="text-emerald-300">🟫 قطعة أرض زراعية جديدة</b>
-        <div class="text-xs font-bold text-amber-100">تملك حالياً: ${state.plots.length} / 1000</div>
+    <div class="pixel-card p-3 bg-slate-900 text-amber-50">
+      <b class="text-emerald-300">🟫 قطعة أرض زراعية جديدة</b>
+      <div class="text-xs font-bold text-amber-100 mb-2">
+        تملك حالياً: ${state.plots.length} / 20
       </div>
-      <button onclick="window.buyPlot(${plotCost})" ${state.plots.length >= 1000 ? 'disabled' : ''} class="pixel-btn pixel-btn-green px-3 py-1.5 text-xs">شراء (${plotCost}🟡)</button>
+      <div class="flex justify-between items-center gap-2">
+        <select id="buy-plot-qty" class="text-slate-900 rounded p-2">
+          ${plotOptions || '<option value="0">مكتمل</option>'}
+        </select>
+        <button onclick="window.buyPlot(${plotCost}, Number(document.getElementById('buy-plot-qty').value))"
+          ${availablePlots <= 0 ? 'disabled' : ''}
+          class="pixel-btn pixel-btn-green px-3 py-1.5 text-xs">
+          شراء (500🟡 للوحدة)
+        </button>
+      </div>
     </div>
 
-    <div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50">
-      <div>
-        <b class="text-cyan-300">🌳 شجرة خشب جديدة</b>
-        <div class="text-xs font-bold text-amber-100">توضع تلقائياً في مزرعتك</div>
+    <div class="pixel-card p-3 bg-slate-900 text-amber-50">
+      <b class="text-cyan-300">🌳 شجرة خشب جديدة</b>
+      <div class="text-xs font-bold text-amber-100 mb-2">توضع تلقائياً في مزرعتك</div>
+      <div class="flex justify-between items-center gap-2">
+        <select id="buy-wood-qty" class="text-slate-900 rounded p-2">
+          <option value="1">1 شجرة</option>
+          <option value="5">5 أشجار</option>
+          <option value="10">10 أشجار</option>
+        </select>
+        <button onclick="window.buyResourceNode('wood', ${woodCost}, Number(document.getElementById('buy-wood-qty').value))"
+          class="pixel-btn pixel-btn-blue px-3 py-1.5 text-xs">
+          شراء (500🟡 للوحدة)
+        </button>
       </div>
-      <button onclick="window.buyResourceNode('wood', ${woodCost})" class="pixel-btn pixel-btn-blue px-3 py-1.5 text-xs">شراء (${woodCost}🟡)</button>
     </div>
 
-    <div class="pixel-card p-3 flex justify-between items-center bg-slate-900 text-amber-50">
-      <div>
-        <b class="text-amber-300">💎 منجم معادن نادرة (ألماس/ذهب)</b>
-        <div class="text-xs font-bold text-amber-100">يتجدد تلقائياً بعد الجمع</div>
+    <div class="pixel-card p-3 bg-slate-900 text-amber-50">
+      <b class="text-amber-300">💎 منجم معادن نادرة (ألماس/ذهب)</b>
+      <div class="text-xs font-bold text-amber-100 mb-2">يتجدد تلقائياً بعد الجمع</div>
+      <div class="flex justify-between items-center gap-2">
+        <select id="buy-mine-qty" class="text-slate-900 rounded p-2">
+          <option value="1">1 منجم</option>
+          <option value="5">5 مناجم</option>
+          <option value="10">10 مناجم</option>
+        </select>
+        <button onclick="window.buyResourceNode('diamond', ${nodeCost}, Number(document.getElementById('buy-mine-qty').value))"
+          class="pixel-btn pixel-btn-gold px-3 py-1.5 text-xs">
+          شراء (2900🟡 للوحدة)
+        </button>
       </div>
-      <button onclick="window.buyResourceNode('diamond', ${nodeCost + 2400})" class="pixel-btn pixel-btn-gold px-3 py-1.5 text-xs">شراء (${nodeCost + 2400}🟡)</button>
     </div>`;
 }
-    function buyPlot(cost) { if (state.gold < cost || state.plots.length >= 20) return; state.gold -= cost; state.plots.push({ status: 'empty', watered: false, crop: null, plantedAt: 0, growDuration: 0 }); addTx('شراء أرض زراعية', `-${cost} GOLD`); saveGame(); renderHud(); renderLandVendor(); }
-    function buyResourceNode(mineralId, cost) { if (state.gold < cost) return; state.gold -= cost; state.resourceNodes.push({ id: 'rn_' + Date.now(), mineralId, x: (2 + Math.random() * 16) * TILE, y: (6 + Math.random() * 7) * TILE, respawnAt: 0 }); addTx(`شراء منبع ${mineralId}`, `-${cost} GOLD`); saveGame(); renderHud(); renderLandVendor(); }
 
+function buyPlot(cost, quantity = 1) {
+  quantity = Math.floor(Number(quantity));
+
+  if (!Number.isFinite(quantity) || quantity < 1) return;
+  if (state.plots.length + quantity > 20) {
+    showToast('لا يمكنك امتلاك أكثر من 20 قطعة أرض!');
+    return;
+  }
+
+  const totalCost = cost * quantity;
+
+  if (state.gold < totalCost) {
+    showToast(`تحتاج ${totalCost} ذهب لشراء ${quantity} قطعة أرض!`);
+    return;
+  }
+
+  state.gold -= totalCost;
+
+  for (let i = 0; i < quantity; i++) {
+    state.plots.push({
+      status: 'empty',
+      watered: false,
+      crop: null,
+      plantedAt: 0,
+      growDuration: 0
+    });
+  }
+
+  addTx(`شراء ${quantity} قطعة أرض`, `-${totalCost} GOLD`);
+  showToast(`✅ اشتريت ${quantity} قطعة أرض!`);
+  saveGame();
+  renderHud();
+  renderLandVendor();
+}
+
+function buyResourceNode(mineralId, cost, quantity = 1) {
+  quantity = Math.floor(Number(quantity));
+
+  if (!Number.isFinite(quantity) || quantity < 1 || quantity > 100) return;
+
+  const totalCost = cost * quantity;
+
+  if (state.gold < totalCost) {
+    showToast(`تحتاج ${totalCost} ذهب لشراء ${quantity} وحدة!`);
+    return;
+  }
+
+  state.gold -= totalCost;
+
+  for (let i = 0; i < quantity; i++) {
+    state.resourceNodes.push({
+      id: 'rn_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2),
+      mineralId,
+      x: (2 + Math.random() * 16) * TILE,
+      y: (6 + Math.random() * 7) * TILE,
+      respawnAt: 0
+    });
+  }
+
+  const itemName = mineralId === 'wood' ? 'أشجار خشب' : 'مناجم';
+  addTx(`شراء ${quantity} ${itemName}`, `-${totalCost} GOLD`);
+  showToast(`✅ اشتريت ${quantity} ${itemName}!`);
+  saveGame();
+  renderHud();
+  renderLandVendor();
+}
     function renderUpgradeVendor() {
       const cost = 2500 + (state.farmLevel - 1) * 1800;
       document.getElementById('upgrade-vendor-content').innerHTML = `<div class="pixel-card p-4 text-center bg-slate-900 text-amber-50"><div class="text-4xl mb-2">🚀</div><b class="text-lg text-purple-300">مستوى مزرعتك الحالي: Lv ${state.farmLevel}</b><p class="text-xs font-bold text-amber-100 my-2">كل ترقية تزيد الطاقة القصوى +20 وتسرّع نمو النباتات وتجدد المعادن بنسبة 15%!</p><button onclick="window.upgradeFarm(${cost})" class="pixel-btn pixel-btn-purple px-5 py-2.5 text-sm">ترقية المزرعة (${cost}🟡)</button></div>`;
@@ -1525,13 +1966,9 @@ renderSavedAccountsList();
     }
 
     function interactFishingPond() {
-      if ((state.tools.rod || 0) <= 0) { showToast('🎣 لا تملك سنارة صيد!'); return; }
-      if (!useToolDurability('rod') || !consumeEnergy(4)) return;
-      const caught = rollFish(); state.inventory[caught.id] = (state.inventory[caught.id] || 0) + 1;
-      const rInfo = RARITY_LABELS[caught.rarity] || RARITY_LABELS.common;
-      gainXp(12, 16 * TILE, 10.5 * TILE); spawnWorldText(16 * TILE, 10.5 * TILE, `+1 ${caught.emoji} ${caught.name}`, rInfo.color);
-      showToast(`🎣 اصطدت: ${caught.name} [${rInfo.ar}]!`); playFishSound(); saveGame(); renderHud();
-    }
+  if (!state) return;
+  openModal('fishing-modal');
+}
 
     function interactResource(node) {
       if (Date.now() < node.respawnAt) { showToast(`⏳ يتجدد خلال ${Math.ceil((node.respawnAt - Date.now()) / 1000)}ث`); return; }
@@ -2410,7 +2847,17 @@ ctx.fillText(moveMode ? '✥ بركة الصيد' : 'بركة الصيد', px, p
       if (id === 'notifications-modal') renderNotifications();
       if (id === 'customizer-modal') { tempAppearance = { ...state.appearance }; renderCustomizer(); }
       if (id === 'teams-modal') renderTeams();
-    }
+    if (id === 'fishing-modal') {
+  renderBaitVendor();
+  startFishingCountdown();
+}
+}
+
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add('hidden');
+  playModalSound(false);
+}
     function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.add('hidden'); playModalSound(false); }
 
     function renderInventory() {
@@ -3112,11 +3559,18 @@ function renderQuests() {
       ctx.fillStyle = '#f8df9a'; ctx.font = `900 ${Math.max(10, Math.min(18, sw * .09))}px monospace`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('♥ PIXELS ♥', px + iw * .5, sy + 7);
       ctx.textBaseline = 'alphabetic';
+      
     };
   })();
 
+<script>
+window.buyBait = buyBait;
+window.selectBait = selectBait;
+window.renderBaitVendor = renderBaitVendor;
+window.startFishing = startFishing;
+window.claimFishing = claimFishing;
+window.interactFishingPond = interactFishingPond;
 </script>
-
 
 
 </body>
