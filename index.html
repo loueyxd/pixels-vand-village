@@ -2183,18 +2183,38 @@ renderSavedAccountsList();
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${toolsHtml}</div>`;
     }
 
-    function sellInvItem(k, g, p, qty = 1) {
-      const cur = state.inventory[k] || 0; if (cur <= 0) return;
-      const count = Math.min(cur, qty);
-      state.inventory[k] = cur - count; state.gold += g * count; state.pxl += p * count;
-      addTx(`بيع ×${count}`, `+${g * count} GOLD`); showToast(`💰 تم البيع: +${g * count} GOLD`);
-      playCoinSound(); saveGame(); renderHud(); renderInventory();
-    }
-    function sellTool(toolId, refund) {
-      if ((state.tools[toolId] || 0) <= 0) return;
-      state.tools[toolId] = 0; state.gold += refund;
-      addTx(`بيع أداة ${toolId}`, `+${refund} GOLD`); showToast(`🛠️ تم بيع الأداة مقابل +${refund} GOLD`);
-      saveGame(); renderHud(); renderInventory();
+    function function sellInvItem(k, g, p, qty = 1) {
+  const cur = state.inventory[k] || 0;
+  if (cur <= 0) return;
+
+  const entered = prompt(
+    `كم حبة تحب تبيع؟ عندك ${cur} حبة:`,
+    String(Math.min(cur, qty))
+  );
+
+  if (entered === null) return;
+
+  const amount = Math.floor(Number(entered));
+
+  if (!Number.isFinite(amount) || amount < 1) {
+    showToast('❌ أدخل كمية صحيحة!');
+    return;
+  }
+
+  const count = Math.min(cur, amount);
+
+  state.inventory[k] = cur - count;
+  state.gold += g * count;
+  state.pxl += p * count;
+
+  addTx(`بيع ×${count}`, `+${g * count} GOLD`);
+  showToast(`💰 بعت ${count} حبة مقابل +${g * count} GOLD`);
+
+  playCoinSound();
+  saveGame();
+  renderHud();
+  renderInventory();
+}
     }
 
     function renderQuests() {
