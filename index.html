@@ -2059,29 +2059,165 @@ function drawSpaceStationHouse(c, npc) {
           }
         });
 
-        state.resourceNodes.forEach(n => {
-          const isTree = n.mineralId === 'wood', rem = Math.max(0, Math.ceil((n.respawnAt - Date.now()) / 1000));
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.save();
-          if (rem > 0) ctx.globalAlpha = 0.35;
-          if (isTree) {
-            ctx.fillStyle = '#78350f'; ctx.fillRect(n.x - 6, n.y - 4, 12, 22);
-            ctx.fillStyle = '#059669'; ctx.fillRect(n.x - 20, n.y - 28, 40, 26);
-            ctx.fillStyle = '#34d399'; ctx.fillRect(n.x - 14, n.y - 36, 28, 12);
-          } else {
-            ctx.fillStyle = '#475569'; ctx.fillRect(n.x - 20, n.y - 14, 40, 28);
-            ctx.fillStyle = '#38bdf8'; ctx.fillRect(n.x - 10, n.y - 8, 6, 6);
-            ctx.fillStyle = '#facc15'; ctx.fillRect(n.x + 6, n.y - 12, 6, 6);
-          }
-          ctx.restore();
-          ctx.font = 'bold 10px Cairo'; ctx.fillStyle = '#fef3c7';
-          ctx.fillText(rem > 0 ? `⏳ ${rem}ث` : (isTree ? '🌳 شجرة' : '⛏️ منجم'), n.x, n.y + 28);
-        });
+        
+// ===== أشجار ومنجم Pixel Art =====
+state.resourceNodes.forEach(n => {
+  const isTree = n.mineralId === 'wood';
+  const rem = Math.max(0, Math.ceil((n.respawnAt - Date.now()) / 1000));
 
-        const px = state.pondPos ? state.pondPos.x : 16 * TILE, py = state.pondPos ? state.pondPos.y : 11 * TILE;
-        ctx.beginPath(); ctx.ellipse(px, py, 64, 42, 0, 0, Math.PI * 2); ctx.fillStyle = '#0ea5e9'; ctx.fill();
-        ctx.lineWidth = moveMode ? 5 : 4; ctx.strokeStyle = moveMode ? '#facc15' : '#854d0e'; ctx.stroke();
-        ctx.font = 'bold 13px Cairo'; ctx.textAlign = 'center'; ctx.fillStyle = '#fef3c7';
-        ctx.fillText(moveMode ? '✥ بركة الصيد' : '🎣 بركة الصيد', px, py + 58);
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  if (rem > 0) ctx.globalAlpha = 0.35;
+
+  if (isTree) {
+    // ظل الشجرة
+    ctx.fillStyle = 'rgba(25,55,20,0.25)';
+    ctx.fillRect(n.x - 23, n.y + 12, 46, 7);
+
+    // جذع خشبي
+    ctx.fillStyle = '#754321';
+    ctx.fillRect(n.x - 7, n.y - 5, 14, 28);
+    ctx.fillStyle = '#a66b37';
+    ctx.fillRect(n.x - 3, n.y - 3, 5, 24);
+
+    // أوراق الشجرة بطبقات
+    ctx.fillStyle = '#14532d';
+    ctx.fillRect(n.x - 23, n.y - 28, 46, 28);
+    ctx.fillRect(n.x - 16, n.y - 39, 32, 16);
+    ctx.fillRect(n.x - 9, n.y - 47, 18, 12);
+
+    ctx.fillStyle = '#238044';
+    ctx.fillRect(n.x - 19, n.y - 27, 38, 23);
+    ctx.fillRect(n.x - 13, n.y - 38, 27, 15);
+    ctx.fillRect(n.x - 7, n.y - 45, 15, 9);
+
+    // لمعان الأوراق
+    ctx.fillStyle = '#70c75a';
+    ctx.fillRect(n.x - 12, n.y - 33, 9, 6);
+    ctx.fillRect(n.x + 5, n.y - 23, 8, 5);
+    ctx.fillRect(n.x - 4, n.y - 43, 6, 4);
+
+    // جذور
+    ctx.fillStyle = '#59371f';
+    ctx.fillRect(n.x - 12, n.y + 18, 8, 4);
+    ctx.fillRect(n.x + 5, n.y + 18, 8, 4);
+
+  } else {
+    // ===== منجم صخري حقيقي Pixel Art =====
+
+    // ظل المنجم
+    ctx.fillStyle = 'rgba(20,30,40,0.3)';
+    ctx.fillRect(n.x - 29, n.y + 16, 58, 8);
+
+    // الصخور الخلفية
+    ctx.fillStyle = '#303b48';
+    ctx.fillRect(n.x - 25, n.y - 15, 50, 31);
+    ctx.fillRect(n.x - 19, n.y - 23, 38, 12);
+    ctx.fillRect(n.x - 11, n.y - 29, 22, 9);
+
+    // تفاصيل الصخور
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(n.x - 21, n.y - 12, 13, 9);
+    ctx.fillRect(n.x + 8, n.y - 18, 12, 10);
+    ctx.fillRect(n.x - 15, n.y + 2, 12, 8);
+    ctx.fillRect(n.x + 12, n.y + 4, 10, 7);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(n.x - 17, n.y - 18, 8, 4);
+    ctx.fillRect(n.x + 4, n.y - 23, 7, 4);
+
+    // مدخل المنجم
+    ctx.fillStyle = '#111827';
+    ctx.fillRect(n.x - 10, n.y - 3, 20, 19);
+    ctx.fillStyle = '#050b16';
+    ctx.fillRect(n.x - 7, n.y + 1, 14, 15);
+
+    // أخشاب مدخل المنجم
+    ctx.fillStyle = '#8b5a32';
+    ctx.fillRect(n.x - 13, n.y - 7, 5, 24);
+    ctx.fillRect(n.x + 8, n.y - 7, 5, 24);
+    ctx.fillRect(n.x - 13, n.y - 8, 26, 5);
+
+    // عروق المعادن المتلألئة
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(n.x - 22, n.y - 8, 6, 6);
+    ctx.fillRect(n.x + 16, n.y - 20, 6, 6);
+
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(n.x + 18, n.y + 3, 5, 5);
+    ctx.fillRect(n.x - 24, n.y + 5, 5, 5);
+
+    ctx.fillStyle = '#c4b5fd';
+    ctx.fillRect(n.x - 3, n.y - 25, 5, 5);
+  }
+
+  ctx.restore();
+
+  ctx.font = 'bold 10px Cairo';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#fff7d6';
+  ctx.fillText(
+    rem > 0 ? `⏳ ${rem}ث` : (isTree ? 'شجرة' : 'منجم'),
+    n.x, n.y + 31
+  );
+});
+
+// ===== بحيرة Pixel Art =====
+const px = state.pondPos ? state.pondPos.x : 16 * TILE;
+const py = state.pondPos ? state.pondPos.y : 11 * TILE;
+const wave = Math.sin(now * 0.002) * 3;
+
+// ظل البحيرة
+ctx.fillStyle = 'rgba(30,60,30,0.25)';
+ctx.beginPath();
+ctx.ellipse(px, py + 8, 78, 49, 0, 0, Math.PI * 2);
+ctx.fill();
+
+// حافة عشبية
+ctx.beginPath();
+ctx.ellipse(px, py, 77, 49, 0, 0, Math.PI * 2);
+ctx.fillStyle = '#79512f';
+ctx.fill();
+ctx.lineWidth = 5;
+ctx.strokeStyle = moveMode ? '#facc15' : '#4b3424';
+ctx.stroke();
+
+// ماء البحيرة
+ctx.beginPath();
+ctx.ellipse(px, py, 68, 40, 0, 0, Math.PI * 2);
+ctx.fillStyle = '#087eae';
+ctx.fill();
+
+// درجات لون الماء
+ctx.beginPath();
+ctx.ellipse(px - 5, py - 5, 52, 27, -0.1, 0, Math.PI * 2);
+ctx.fillStyle = '#16a9d3';
+ctx.fill();
+
+// لمعان الماء المتحرك
+ctx.fillStyle = 'rgba(210,245,255,0.65)';
+ctx.fillRect(px - 37 + wave, py - 13, 20, 4);
+ctx.fillRect(px + 10 - wave, py + 7, 25, 4);
+ctx.fillRect(px - 8, py + 19, 12, 3);
+
+// أحجار حول البحيرة
+for (let i = 0; i < 9; i++) {
+  const a = i * Math.PI * 2 / 9;
+  const sx = px + Math.cos(a) * 74;
+  const sy = py + Math.sin(a) * 45;
+  ctx.fillStyle = i % 2 ? '#a3a3a3' : '#d1d5db';
+  ctx.fillRect(sx - 4, sy - 3, 9, 7);
+  ctx.fillStyle = '#737373';
+  ctx.fillRect(sx - 2, sy + 2, 6, 2);
+}
+
+// اسم البحيرة
+ctx.font = 'bold 13px Cairo';
+ctx.textAlign = 'center';
+ctx.fillStyle = '#fff7d6';
+ctx.fillText(moveMode ? '✥ بركة الصيد' : 'بركة الصيد', px, py + 65);
+
       } else {
         // ساحة اللوبي: قرية خضراء دافئة مستوحاة من ألعاب المزارع Pixel Art
         const cx = WORLD_W / 2, cy = WORLD_H / 2;
