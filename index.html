@@ -32,7 +32,7 @@
 
     body {
       font-family: 'Cairo', sans-serif;
-      background-color: #2f6f3e;
+      background-color: #7dd3fc;
       margin: 0;
       padding: 0;
       overflow: hidden;
@@ -1794,7 +1794,7 @@ renderSavedAccountsList();
 
     function drawWorld(dt, now) {
       if (!ctx) return;
-      ctx.fillStyle = '#1d4f2b';
+      ctx.fillStyle = '#7dd3fc';
       ctx.fillRect(0, 0, viewW, viewH);
       if (!state) return;
       
@@ -2477,25 +2477,36 @@ renderSavedAccountsList();
       const px = Math.max(34, w * 0.075), py = Math.max(30, h * 0.075);
       const iw = w - px * 2, ih = h - py * 2, topH = ih * 0.76;
 
-      // خلفية فضائية
-      const sky = ctx.createRadialGradient(w * .52, h * .45, 20, w * .5, h * .5, Math.max(w, h) * .78);
-      sky.addColorStop(0, '#17234a'); sky.addColorStop(.55, '#090f29'); sky.addColorStop(1, '#02040e');
-      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+      // سماء صافية زرقاء بدلاً من الخلفية الخضراء/الفضائية
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, '#38bdf8');
+      sky.addColorStop(0.48, '#7dd3fc');
+      sky.addColorStop(1, '#dff6ff');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
 
-      // سدم ونجوم متلألئة
-      ctx.save(); ctx.globalAlpha = .22;
-      for (let i = 0; i < 9; i++) {
-        const x = ((i * 173 + 83) % 997) / 997 * w, y = ((i * 281 + 41) % 991) / 991 * h;
-        const r = 45 + (i % 4) * 22, g = ctx.createRadialGradient(x, y, 2, x, y, r);
-        g.addColorStop(0, i % 2 ? '#2563eb' : '#9333ea'); g.addColorStop(1, 'rgba(30,41,99,0)');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.restore();
-      for (let i = 0; i < 95; i++) {
-        const x = ((i * 197 + 31) % 1009) / 1009 * w, y = ((i * 373 + 17) % 1013) / 1013 * h;
-        const a = .35 + .65 * Math.abs(Math.sin(t * 1.7 + i)), r = i % 9 === 0 ? 2.4 : 1.2;
-        ctx.fillStyle = `rgba(219,234,254,${a.toFixed(2)})`;
-        ctx.fillRect(x - r, y, r * 2, 1.5); ctx.fillRect(x, y - r, 1.5, r * 2);
+      // غيوم بيضاء ناعمة منتشرة في السماء، تتحرك ببطء
+      const cloudPuffs = (cx, cy, scale, alpha = 0.94) => {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 8 * scale, 43 * scale, 15 * scale, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx - 25 * scale, cy + 2 * scale, 23 * scale, 17 * scale, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx - 5 * scale, cy - 9 * scale, 28 * scale, 24 * scale, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx + 23 * scale, cy - 3 * scale, 25 * scale, 19 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(186,230,253,0.55)';
+        ctx.fillRect(cx - 35 * scale, cy + 10 * scale, 65 * scale, 4 * scale);
+        ctx.restore();
+      };
+      for (let i = 0; i < 16; i++) {
+        const baseX = ((i * 157 + 35) % 1100) / 1100 * w;
+        const y = ((i * 89 + 24) % 760) / 760 * h;
+        const drift = (t * (3 + (i % 3)) + i * 31) % (w + 150);
+        const x = (baseX + drift) % (w + 100) - 50;
+        const size = 0.48 + (i % 4) * 0.16;
+        cloudPuffs(x, y, size, 0.72 + (i % 3) * 0.08);
       }
 
       // ظل الجزيرة وقاعدتها الصخرية
