@@ -1610,9 +1610,188 @@ renderSavedAccountsList();
       if (draggedEntity) { draggedEntity = null; saveGame(); showToast('✅ تم حفظ الموقع الجديد داخل المزرعة'); }
     });
 
-    function drawWorld(dt, now) {
-      if (!ctx) return;
-      ctx.fillStyle = '#1d4f2b'; ctx.fillRect(0, 0, viewW, viewH);
+    function drawFarmIslandDesign(ctx, now) {
+  const t = (now || performance.now()) * 0.001;
+  const w = WORLD_W || (viewW || 900);
+  const h = WORLD_H || (viewH || 600);
+  const padX = Math.max(40, w * 0.12);
+  const padY = Math.max(36, h * 0.1);
+  const islW = w - padX * 2;
+  const islH = h - padY * 2;
+
+  // 1) خلفية فضائية داكنة مع سدم ونجوم
+  const spaceGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+  spaceGrad.addColorStop(0, '#16112b');
+  spaceGrad.addColorStop(0.55, '#0b0d1e');
+  spaceGrad.addColorStop(1, '#050610');
+  ctx.fillStyle = spaceGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  // سدم ناعمة
+  ctx.save();
+  ctx.globalAlpha = 0.22;
+  ctx.fillStyle = '#6d28d9';
+  ctx.beginPath(); ctx.arc(w * 0.16, h * 0.72, 130, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#2563eb';
+  ctx.beginPath(); ctx.arc(w * 0.86, h * 0.35, 145, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // نجوم متلألئة
+  for (let i = 0; i < 65; i++) {
+    const sx = ((i * 197) % 1000) / 1000 * w;
+    const sy = ((i * 373) % 1000) / 1000 * h;
+    const tw = 0.45 + 0.55 * Math.sin(t * 2.2 + i);
+    ctx.fillStyle = `rgba(226, 232, 240, ${tw.toFixed(2)})`;
+    const r = (i % 7 === 0) ? 2.2 : 1.3;
+    ctx.fillRect(sx - r, sy - 0.5, r * 2, 1);
+    ctx.fillRect(sx - 0.5, sy - r, 1, r * 2);
+  }
+
+  // 2) قاعدة الجزيرة الصخرية (عمق سفلي)
+  ctx.fillStyle = '#4a3222';
+  ctx.beginPath();
+  ctx.roundRect(padX + 8, padY + 26, islW - 16, islH - 12, 26);
+  ctx.fill();
+
+  ctx.fillStyle = '#6b472f';
+  for (let rx = padX + 18; rx < padX + islW - 28; rx += 26) {
+    ctx.fillRect(rx, padY + islH - 16, 18, 28);
+  }
+
+  // 3) سطح العشب الأخضر الدافئ
+  ctx.fillStyle = '#5c9a3d';
+  ctx.beginPath();
+  ctx.roundRect(padX, padY, islW, islH - 10, 24);
+  ctx.fill();
+
+  ctx.strokeStyle = '#3d6e28';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  // نباتات متدلية من الحافة السفلية
+  ctx.fillStyle = '#48822e';
+  for (let gx = padX + 20; gx < padX + islW - 24; gx += 18) {
+    const len = 8 + ((gx * 7) % 14);
+    ctx.fillRect(gx, padY + islH - 14, 6, len);
+  }
+
+  // 4) ممر حجري من المنزل إلى الحقل
+  const houseX = padX + islW * 0.14;
+  const houseY = padY + islH * 0.12;
+  ctx.fillStyle = '#9ca3af';
+  for (let i = 0; i < 9; i++) {
+    const px = houseX + 95 + Math.sin(i * 0.7) * 14;
+    const py = houseY + 125 + i * 16;
+    ctx.beginPath();
+    ctx.ellipse(px, py, 12, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 5) كوخ ريفي (قرميد + قش + طاحونة صغيرة + لافتة)
+  // طاحونة هواء جانبية
+  ctx.fillStyle = '#7c5338';
+  ctx.fillRect(houseX - 24, houseY + 18, 34, 78);
+  ctx.save();
+  ctx.translate(houseX - 7, houseY + 34);
+  ctx.rotate(t * 0.45);
+  ctx.fillStyle = '#e5d5b5';
+  for (let b = 0; b < 4; b++) {
+    ctx.rotate(Math.PI / 2);
+    ctx.fillRect(-3, -34, 6, 34);
+  }
+  ctx.restore();
+
+  // جسم الكوخ
+  ctx.fillStyle = '#efe2c6';
+  ctx.fillRect(houseX + 10, houseY + 42, 175, 82);
+  ctx.strokeStyle = '#5c3d28';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(houseX + 10, houseY + 42, 175, 82);
+
+  // سقف القرميد والقش
+  ctx.fillStyle = '#c85a32';
+  ctx.beginPath();
+  ctx.moveTo(houseX - 4, houseY + 48);
+  ctx.lineTo(houseX + 75, houseY + 2);
+  ctx.lineTo(houseX + 125, houseY + 48);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#d6a84f';
+  ctx.fillRect(houseX + 112, houseY + 16, 86, 34);
+
+  // باب الكوخ
+  ctx.fillStyle = '#6e472b';
+  ctx.fillRect(houseX + 82, houseY + 78, 32, 46);
+
+  // لافتة PIXELS LAND VILLAGE
+  ctx.fillStyle = '#4a3222';
+  ctx.fillRect(houseX + 122, houseY + 44, 74, 28);
+  ctx.strokeStyle = '#f5d08a';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(houseX + 122, houseY + 44, 74, 28);
+  ctx.fillStyle = '#fef3c7';
+  ctx.font = 'bold 8px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('PIXELS LAND', houseX + 159, houseY + 56);
+  ctx.fillText('VILLAGE', houseX + 159, houseY + 67);
+
+  // دخان خفيف من المدخنة
+  for (let s = 0; s < 4; s++) {
+    const prog = (t * 0.25 + s * 0.25) % 1;
+    ctx.fillStyle = `rgba(241, 245, 249, ${(0.45 * (1 - prog)).toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(houseX + 156 + prog * 18, houseY - prog * 34, 5 + prog * 8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 6) حقل زراعة 3x3 مرتب
+  const plotStartX = padX + islW * 0.44;
+  const plotStartY = padY + islH * 0.52;
+  const plotSize = 34;
+  const gap = 8;
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      const fx = plotStartX + c * (plotSize + gap);
+      const fy = plotStartY + r * (plotSize + gap);
+      ctx.fillStyle = '#5a3821';
+      ctx.fillRect(fx, fy, plotSize, plotSize);
+      ctx.strokeStyle = '#3b2314';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(fx, fy, plotSize, plotSize);
+      ctx.fillStyle = '#65a30d';
+      ctx.fillRect(fx + 11, fy + 10, 12, 8);
+    }
+  }
+
+  // 7) بئر ماء خشبي بجانب الحقل
+  const wellX = plotStartX + 3 * (plotSize + gap) + 24;
+  const wellY = plotStartY + 54;
+  ctx.fillStyle = '#64748b';
+  ctx.beginPath(); ctx.arc(wellX, wellY, 20, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath(); ctx.arc(wellX, wellY, 13, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#7c4d2b';
+  ctx.fillRect(wellX - 18, wellY - 30, 5, 30);
+  ctx.fillRect(wellX + 13, wellY - 30, 5, 30);
+  ctx.fillStyle = '#9a5b32';
+  ctx.fillRect(wellX - 24, wellY - 38, 48, 10);
+
+  // 8) أشجار خريفية/خضراء في الأعلى واليمين
+  const drawTree = (tx, ty, crownColor, scale = 1) => {
+    ctx.fillStyle = '#5c3d28';
+    ctx.fillRect(tx - 8 * scale, ty, 16 * scale, 48 * scale);
+    ctx.fillStyle = crownColor;
+    ctx.beginPath();
+    ctx.arc(tx, ty - 10 * scale, 36 * scale, 0, Math.PI * 2);
+    ctx.arc(tx - 24 * scale, ty + 2 * scale, 24 * scale, 0, Math.PI * 2);
+    ctx.arc(tx + 24 * scale, ty + 2 * scale, 24 * scale, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  drawTree(padX + islW * 0.66, padY + 75, '#4d7c0f', 1.05);
+  drawTree(padX + islW * 0.84, padY + 125, '#d97706', 1.15);
+}
+
       if (!state) return;
 
       let vx = 0, vy = 0;
@@ -2220,7 +2399,247 @@ renderSavedAccountsList();
       bootCloud();
       if (started) clearInterval(waitTimer);
     }, 500);
-  </script>
+  </script><script>
+  (function () {
+    // حفظ إحداثيات البحيرة لتسهيل ربط الصيد لاحقاً
+    window.FARM_LAKE_ZONE = { x: 0, y: 0, radiusX: 46, radiusY: 30 };
+
+    function drawPixelLake(ctx, cx, cy, t) {
+      // إطار صخري للبحيرة
+      ctx.save();
+      ctx.fillStyle = '#475569';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 52, 35, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // شريط عشبي خفيف حول البحيرة
+      ctx.strokeStyle = '#3f6212';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 48, 31, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // ماء البحيرة
+      const waterGrad = ctx.createRadialGradient(cx - 10, cy - 8, 6, cx, cy, 48);
+      waterGrad.addColorStop(0, '#38bdf8');
+      waterGrad.addColorStop(0.6, '#0284c7');
+      waterGrad.addColorStop(1, '#0369a1');
+      ctx.fillStyle = waterGrad;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 44, 27, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // تموجات مائية متحركة
+      ctx.strokeStyle = 'rgba(224, 242, 254, 0.55)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+        const offset = Math.sin(t * 2.1 + i * 1.9) * 6;
+        const wy = cy - 10 + i * 10;
+        ctx.beginPath();
+        ctx.moveTo(cx - 20 + offset, wy);
+        ctx.lineTo(cx + 8 + offset, wy);
+        ctx.stroke();
+      }
+
+      // سمكة صغيرة تسبح داخل البحيرة (إشارة بصرية للصيد)
+      const fx = cx + Math.cos(t * 1.2) * 18;
+      const fy = cy + Math.sin(t * 1.8) * 9;
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.ellipse(fx, fy, 6, 3, Math.cos(t * 1.2) * 0.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // لافتة صغيرة للبحيرة
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+      ctx.fillRect(cx - 28, cy + 31, 56, 14);
+      ctx.fillStyle = '#bae6fd';
+      ctx.font = 'bold 9px Cairo, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('بحيرة الصيد', cx, cy + 41);
+      ctx.restore();
+    }
+
+    window.drawFarmIslandDesign = function (ctx, now) {
+      const t = (now || performance.now()) * 0.001;
+      const canvas = ctx.canvas;
+      const w = (typeof WORLD_W === 'number' && WORLD_W > 0) ? WORLD_W : (canvas.width || 900);
+      const h = (typeof WORLD_H === 'number' && WORLD_H > 0) ? WORLD_H : (canvas.height || 600);
+
+      const padX = Math.max(40, w * 0.12);
+      const padY = Math.max(36, h * 0.1);
+      const islW = w - padX * 2;
+      const islH = h - padY * 2;
+
+      // 1) خلفية فضائية داكنة مع سدم ونجوم
+      const spaceGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+      spaceGrad.addColorStop(0, '#16112b');
+      spaceGrad.addColorStop(0.55, '#0b0d1e');
+      spaceGrad.addColorStop(1, '#050610');
+      ctx.fillStyle = spaceGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.globalAlpha = 0.22;
+      ctx.fillStyle = '#6d28d9';
+      ctx.beginPath(); ctx.arc(w * 0.16, h * 0.72, 130, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#2563eb';
+      ctx.beginPath(); ctx.arc(w * 0.86, h * 0.35, 145, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      for (let i = 0; i < 65; i++) {
+        const sx = ((i * 197) % 1000) / 1000 * w;
+        const sy = ((i * 373) % 1000) / 1000 * h;
+        const tw = 0.45 + 0.55 * Math.sin(t * 2.2 + i);
+        ctx.fillStyle = `rgba(226, 232, 240, ${tw.toFixed(2)})`;
+        const r = (i % 7 === 0) ? 2.2 : 1.3;
+        ctx.fillRect(sx - r, sy - 0.5, r * 2, 1);
+        ctx.fillRect(sx - 0.5, sy - r, 1, r * 2);
+      }
+
+      // 2) قاعدة الجزيرة الصخرية
+      ctx.fillStyle = '#4a3222';
+      ctx.beginPath();
+      ctx.roundRect(padX + 8, padY + 26, islW - 16, islH - 12, 26);
+      ctx.fill();
+
+      ctx.fillStyle = '#6b472f';
+      for (let rx = padX + 18; rx < padX + islW - 28; rx += 26) {
+        ctx.fillRect(rx, padY + islH - 16, 18, 28);
+      }
+
+      // 3) سطح العشب
+      ctx.fillStyle = '#5c9a3d';
+      ctx.beginPath();
+      ctx.roundRect(padX, padY, islW, islH - 10, 24);
+      ctx.fill();
+      ctx.strokeStyle = '#3d6e28';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.fillStyle = '#48822e';
+      for (let gx = padX + 20; gx < padX + islW - 24; gx += 18) {
+        const len = 8 + ((gx * 7) % 14);
+        ctx.fillRect(gx, padY + islH - 14, 6, len);
+      }
+
+      // 4) ممر حجري
+      const houseX = padX + islW * 0.14;
+      const houseY = padY + islH * 0.12;
+      ctx.fillStyle = '#9ca3af';
+      for (let i = 0; i < 9; i++) {
+        const px = houseX + 95 + Math.sin(i * 0.7) * 14;
+        const py = houseY + 125 + i * 16;
+        ctx.beginPath();
+        ctx.ellipse(px, py, 12, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 5) كوخ ريفي + طاحونة + لافتة
+      ctx.fillStyle = '#7c5338';
+      ctx.fillRect(houseX - 24, houseY + 18, 34, 78);
+      ctx.save();
+      ctx.translate(houseX - 7, houseY + 34);
+      ctx.rotate(t * 0.45);
+      ctx.fillStyle = '#e5d5b5';
+      for (let b = 0; b < 4; b++) {
+        ctx.rotate(Math.PI / 2);
+        ctx.fillRect(-3, -34, 6, 34);
+      }
+      ctx.restore();
+
+      ctx.fillStyle = '#efe2c6';
+      ctx.fillRect(houseX + 10, houseY + 42, 175, 82);
+      ctx.strokeStyle = '#5c3d28';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(houseX + 10, houseY + 42, 175, 82);
+
+      ctx.fillStyle = '#c85a32';
+      ctx.beginPath();
+      ctx.moveTo(houseX - 4, houseY + 48);
+      ctx.lineTo(houseX + 75, houseY + 2);
+      ctx.lineTo(houseX + 125, houseY + 48);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#d6a84f';
+      ctx.fillRect(houseX + 112, houseY + 16, 86, 34);
+
+      ctx.fillStyle = '#6e472b';
+      ctx.fillRect(houseX + 82, houseY + 78, 32, 46);
+
+      ctx.fillStyle = '#4a3222';
+      ctx.fillRect(houseX + 122, houseY + 44, 74, 28);
+      ctx.strokeStyle = '#f5d08a';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(houseX + 122, houseY + 44, 74, 28);
+      ctx.fillStyle = '#fef3c7';
+      ctx.font = 'bold 8px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('PIXELS LAND', houseX + 159, houseY + 56);
+      ctx.fillText('VILLAGE', houseX + 159, houseY + 67);
+
+      for (let s = 0; s < 4; s++) {
+        const prog = (t * 0.25 + s * 0.25) % 1;
+        ctx.fillStyle = `rgba(241, 245, 249, ${(0.45 * (1 - prog)).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(houseX + 156 + prog * 18, houseY - prog * 34, 5 + prog * 8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 6) حقل زراعة 3x3
+      const plotStartX = padX + islW * 0.44;
+      const plotStartY = padY + islH * 0.52;
+      const plotSize = 34;
+      const gap = 8;
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const fx = plotStartX + c * (plotSize + gap);
+          const fy = plotStartY + r * (plotSize + gap);
+          ctx.fillStyle = '#5a3821';
+          ctx.fillRect(fx, fy, plotSize, plotSize);
+          ctx.strokeStyle = '#3b2314';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(fx, fy, plotSize, plotSize);
+          ctx.fillStyle = '#65a30d';
+          ctx.fillRect(fx + 11, fy + 10, 12, 8);
+        }
+      }
+
+      // 7) بحيرة الصيد مكان البئر
+      const lakeX = Math.min(padX + islW - 64, plotStartX + 3 * (plotSize + gap) + 52);
+      const lakeY = plotStartY + 46;
+      window.FARM_LAKE_ZONE.x = lakeX;
+      window.FARM_LAKE_ZONE.y = lakeY;
+      drawPixelLake(ctx, lakeX, lakeY, t);
+
+      // 8) أشجار خريفية/خضراء
+      const drawTree = (tx, ty, crownColor, scale = 1) => {
+        ctx.fillStyle = '#5c3d28';
+        ctx.fillRect(tx - 8 * scale, ty, 16 * scale, 48 * scale);
+        ctx.fillStyle = crownColor;
+        ctx.beginPath();
+        ctx.arc(tx, ty - 10 * scale, 36 * scale, 0, Math.PI * 2);
+        ctx.arc(tx - 24 * scale, ty + 2 * scale, 24 * scale, 0, Math.PI * 2);
+        ctx.arc(tx + 24 * scale, ty + 2 * scale, 24 * scale, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      drawTree(padX + islW * 0.66, padY + 75, '#4d7c0f', 1.05);
+      drawTree(padX + islW * 0.84, padY + 125, '#d97706', 1.15);
+    };
+
+    // ربط تلقائي مع drawWorld إذا كانت موجودة (مع الحفاظ على اللاعب والكيانات فوقها)
+    const origDrawWorld = window.drawWorld;
+    if (typeof origDrawWorld === 'function') {
+      window.drawWorld = function (dt, now) {
+        if (typeof ctx !== 'undefined' && ctx && typeof state !== 'undefined' && state && state.zone === 'farm') {
+          window.drawFarmIslandDesign(ctx, now);
+        }
+        return origDrawWorld.apply(this, arguments);
+      };
+    }
+  })();
+</script>
+
 
 
 </body>
