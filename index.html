@@ -409,8 +409,8 @@
   </main>
 
   <!-- ==================== 4. شريط الأدوات السفلي ==================== -->
-  <nav id="game-toolbar" class="hidden fixed bottom-2.5 left-1/2 -translate-x-1/2 z-30 px-2 pointer-events-none w-fit max-w-[96vw]">
-    <div class="bg-black/55 backdrop-blur-sm border-2 border-[#3b2210] rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 overflow-x-auto pointer-events-auto justify-center shadow-[0_4px_0_rgba(38,21,9,0.75)]">
+  <nav id="game-toolbar" class="hidden fixed bottom-2 left-1/2 -translate-x-1/2 z-30 px-1 pointer-events-none w-[98vw] sm:w-fit max-w-[98vw]">
+    <div class="bg-slate-950/90 backdrop-blur-md border-2 border-amber-700/80 rounded-xl px-2 py-2 flex items-center gap-1.5 overflow-x-auto pointer-events-auto justify-start sm:justify-center shadow-[0_4px_0_rgba(38,21,9,0.85)]">
       <button data-tool="hoe" onclick="window.selectTool('hoe')" class="tool-btn pixel-btn pixel-btn-neutral px-2.5 py-1 text-[11px] flex items-center gap-1.5 shrink-0 tool-active">
         <span class="text-lg leading-none">⛏️</span>
         <div class="text-right leading-tight"><div class="font-black">مجرفة</div><div id="dur-hoe" class="text-[9px] font-black text-emerald-300">20/20</div></div>
@@ -426,6 +426,10 @@
       <button data-tool="rod" onclick="window.selectTool('rod')" class="tool-btn pixel-btn pixel-btn-neutral px-2.5 py-1 text-[11px] flex items-center gap-1.5 shrink-0">
         <span class="text-lg leading-none">🎣</span>
         <div class="text-right leading-tight"><div class="font-black">سنارة</div><div id="dur-rod" class="text-[9px] font-black text-red-400">0/15</div></div>
+      </button>
+      <button data-tool="cart" id="btn-cart-tool" onclick="window.toggleMoveMode()" class="tool-btn pixel-btn pixel-btn-neutral px-2.5 py-1 text-[11px] flex items-center gap-1.5 shrink-0" hidden>
+        <span class="text-lg leading-none">🛒</span>
+        <div class="text-right leading-tight"><div class="font-black">عربة النقل</div><div id="dur-cart" class="text-[9px] font-black text-emerald-300">0/40</div></div>
       </button>
       <button data-tool="harvest" onclick="window.selectTool('harvest')" class="tool-btn pixel-btn pixel-btn-neutral px-2.5 py-1 text-[11px] flex items-center gap-1.5 shrink-0">
         <span class="text-lg leading-none">🧺</span>
@@ -496,17 +500,17 @@
           </div>
         </div>
         <div class="flex flex-col gap-2 mt-3">
-          <button id="fishing-prepare-btn" onclick="window.prepareFishing()" class="pixel-btn pixel-btn-blue px-4 py-2 text-xs">🪱 1. جهّز السنارة</button>
-          <button id="fishing-claim-btn" disabled onclick="window.claimFishing()" class="pixel-btn pixel-btn-green px-4 py-2 text-xs">🎁 3. استلام السمكة</button>
+          <button id="fishing-prepare-btn" onclick="window.prepareFishing()" class="pixel-btn pixel-btn-blue w-full px-4 py-2 text-xs">🪱 1. جهّز السنارة</button>
+          <button id="fishing-cast-btn" onclick="window.startFishing()" disabled class="pixel-btn pixel-btn-gold w-full px-4 py-2 text-xs">
+            🎣 2. ابدأ الصيد وارمِ السنارة
+          </button>
+          <button id="fishing-claim-btn" disabled onclick="window.claimFishing()" class="pixel-btn pixel-btn-green w-full px-4 py-2 text-xs">🎁 3. استلام السمكة</button>
         </div>
       </div>
 
       <div class="pixel-card p-3 bg-slate-900 text-amber-50">
         <b class="text-amber-300">🪱 الطُعم المختار</b>
         <div id="bait-vendor-content" class="mt-2 flex flex-col gap-2"></div>
-        <button id="fishing-cast-btn" onclick="window.startFishing()" disabled class="pixel-btn pixel-btn-gold w-full py-2 mt-3 text-xs">
-          🎣 2. اضغط للصيد وارمِ السنارة
-        </button>
       </div>
 
     </div>
@@ -1859,6 +1863,7 @@ const extraDurability = Number(maxDur) || 20;
           شراء (500🟡 للوحدة)
         </button>
       </div>
+      <button onclick="window.autoArrangePlots()" class="pixel-btn pixel-btn-blue w-full px-3 py-2 text-xs mt-3">🧩 الترتيب التلقائي لقطع الأرض</button>
     </div>
 
     <div class="pixel-card p-3 bg-slate-900 text-amber-50">
@@ -1904,6 +1909,33 @@ const extraDurability = Number(maxDur) || 20;
     </div>`;
 }
 
+function getNextFreePlotOffset() {
+  if (!Array.isArray(state.plotOffsets)) state.plotOffsets = [];
+  const occupied = new Set();
+  for (let i = 0; i < state.plots.length; i++) {
+    const off = state.plotOffsets[i] || { dx: (i % 5) * TILE, dy: Math.floor(i / 5) * TILE };
+    occupied.add(`${Math.round(off.dx / TILE)},${Math.round(off.dy / TILE)}`);
+  }
+  const columns = 8;
+  for (let row = 0; row < 10000; row++) {
+    for (let col = 0; col < columns; col++) {
+      if (!occupied.has(`${col},${row}`)) return { dx: col * TILE, dy: row * TILE };
+    }
+  }
+  return { dx: 0, dy: state.plots.length * TILE };
+}
+
+function autoArrangePlots() {
+  if (!state || !Array.isArray(state.plots)) return;
+  state.plotOffsets = state.plots.map((_, idx) => ({
+    dx: (idx % 8) * TILE,
+    dy: Math.floor(idx / 8) * TILE
+  }));
+  saveGame();
+  renderHud();
+  showToast('🧩 تم ترتيب كل قطع الأرض بدون تداخل.');
+}
+
 function buyPlot(cost, quantity = 1) {
   quantity = Math.floor(Number(quantity));
 
@@ -1918,6 +1950,7 @@ function buyPlot(cost, quantity = 1) {
   state.gold -= totalCost;
 
   for (let i = 0; i < quantity; i++) {
+    const nextOffset = getNextFreePlotOffset();
     state.plots.push({
       status: 'empty',
       watered: false,
@@ -1925,9 +1958,7 @@ function buyPlot(cost, quantity = 1) {
       plantedAt: 0,
       growDuration: 0
     });
-    if (!Array.isArray(state.plotOffsets)) state.plotOffsets = [];
-    const idx = state.plots.length - 1;
-    state.plotOffsets[idx] = { dx: (idx % 8) * TILE, dy: Math.floor(idx / 8) * TILE };
+    state.plotOffsets[state.plots.length - 1] = nextOffset;
   }
 
   addTx(`شراء ${quantity} قطعة أرض`, `-${totalCost} GOLD`);
@@ -1986,9 +2017,10 @@ function buyResourceNode(mineralId, cost, quantity = 1) {
         if (!state.plotOffsets[i]) state.plotOffsets[i] = { dx: (i % 8) * TILE, dy: Math.floor(i / 8) * TILE };
       }
       for (let i = 0; i < 5; i++) {
+        const nextOffset = getNextFreePlotOffset();
         const idx = state.plots.length;
         state.plots.push({ status: 'empty', watered: false, crop: null, plantedAt: 0, growDuration: 0 });
-        state.plotOffsets[idx] = { dx: (idx % 8) * TILE, dy: Math.floor(idx / 8) * TILE };
+        state.plotOffsets[idx] = nextOffset;
       }
       addTx(`توسعة مساحة المزرعة ${state.farmExpansion}`, `-${cost} GOLD`);
       saveGame(); renderHud(); renderLandVendor();
@@ -2344,7 +2376,16 @@ function drawSpaceStationHouse(c, npc) {
     });
 
     canvas.addEventListener('pointerup', () => {
-      if (draggedEntity) { draggedEntity = null; saveGame(); showToast('✅ تم حفظ الموقع الجديد داخل المزرعة'); }
+      if (draggedEntity) {
+        const moved = draggedEntity;
+        draggedEntity = null;
+        if (useToolDurability('cart')) {
+          saveGame(); renderHud();
+          showToast('🛒 تم نقل العنصر وحفظ موقعه — استُهلك استعمال واحد من العربة');
+        } else {
+          showToast('🛒 العربة مكسورة؛ أصلحها أو اشترِ عربة جديدة.');
+        }
+      }
     });
 
     function drawFarmIslandDesign(ctx, now) {
@@ -2896,10 +2937,18 @@ ctx.fillText(moveMode ? '✥ بركة الصيد' : 'بركة الصيد', px, p
     }
 
     function toggleMoveMode() {
+      if (!state || (Number(state.tools.cart) || 0) <= 0) {
+        showToast('🛒 لازم تشري عربة النقل من متجر الأدوات أولاً!');
+        return;
+      }
+      if ((state.level || 1) < getToolRequiredLevel('cart')) {
+        showToast(`🔒 عربة النقل تتطلب المستوى ${getToolRequiredLevel('cart')}!`);
+        return;
+      }
       moveMode = !moveMode; draggedEntity = null;
-      const btn = document.getElementById('btn-move-mode');
-      if (btn) btn.className = moveMode ? 'pixel-btn pixel-btn-gold px-3 py-1.5 text-xs flex items-center gap-1 shrink-0 tool-active' : 'pixel-btn pixel-btn-blue px-3 py-1.5 text-xs flex items-center gap-1 shrink-0';
-      showToast(moveMode ? '✥ وضع النقل مفعّل' : 'تم إيقاف وضع النقل');
+      const btn = document.getElementById('btn-cart-tool');
+      if (btn) btn.classList.toggle('tool-active', moveMode);
+      showToast(moveMode ? '🛒 وضع النقل مفعّل — اسحب المباني والأرض والأشجار' : 'تم إيقاف وضع النقل');
     }
 
     function openNpcDialogue(npc) {
@@ -3282,7 +3331,7 @@ function renderQuests() {
       document.getElementById('hud-gold').textContent = state.gold;
       document.getElementById('hud-pxl').textContent = state.pxl;
       document.getElementById('hud-usd').textContent = `${state.usd.toFixed(2)}$`;
-      ['hoe', 'water', 'pickaxe', 'rod'].forEach(t => {
+      ['hoe', 'water', 'pickaxe', 'rod', 'cart'].forEach(t => {
   const el = document.getElementById(`dur-${t}`);
   const btn = document.querySelector(`.tool-btn[data-tool="${t}"]`);
 
@@ -3329,7 +3378,7 @@ function renderQuests() {
     Object.assign(window, {
       switchAuthTab, initiateRegister, initiateLogin, resend2FACode, cancel2FA, verify2FA, logout,
       toggleMusic, setDeviceMode, openModal, closeModal, setShopTier, renderSeedVendor, buySeed, equipSeed,
-      buyTool, buyFurnace, smeltMineral, buyPlot, buyResourceNode, expandFarmLand, upgradeFarm,
+      buyTool, buyFurnace, smeltMineral, buyPlot, buyResourceNode, expandFarmLand, autoArrangePlots, upgradeFarm,
       selectTool, eatSnack, buyLandPass, switchZone, toggleMoveMode, nextDialogueLine, closeDialogue,
       sellInvItem, sellTool, claimQuest, claimLandPassQuest, claimPlaytime, convertGoldToUsd, claimWeeklyGift, copyWalletAddress,
       setTempApp, setAccessory, applyOutfitPreset, saveCustomAppearance, createTeam, joinTeam, leaveTeam,
