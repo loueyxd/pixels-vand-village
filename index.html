@@ -103,7 +103,7 @@
     }
     #game-toolbar .tool-btn > span:first-child { font-size: 29px; line-height: 1; filter: drop-shadow(2px 2px 0 #111); }
     #game-toolbar .tool-btn > div { display: none; }
-    #game-toolbar .tool-btn[data-tool="seed_active" data-slot="7"] > span:first-child { font-size: 28px; }
+    #game-toolbar .tool-btn[data-tool="seed_active"] > span:first-child { font-size: 28px; }
     #game-toolbar .tool-btn::after { content: attr(data-slot); position:absolute; top:1px; left:3px; font: bold 8px Arial; color:#ddd; text-shadow:1px 1px #111; }
     #game-toolbar .tool-active { border: 3px solid #fff !important; background: linear-gradient(145deg,#777,#444) !important; box-shadow: 0 0 0 1px #111, inset 2px 2px 0 #aaa !important; transform: translateY(-5px) !important; }
     #game-toolbar .pixel-btn-gold, #game-toolbar .pixel-btn-blue { min-height: 40px; padding: 4px 7px; border-radius: 3px; font-size: 10px; }
@@ -433,43 +433,16 @@
   <!-- ==================== 4. شريط الأدوات السفلي ==================== -->
   <nav id="game-toolbar" class="hidden fixed bottom-2 left-1/2 -translate-x-1/2 z-30 px-1 pointer-events-none w-[98vw] sm:w-fit max-w-[98vw]">
     <div class="bg-slate-950/90 backdrop-blur-md border-2 border-amber-700/80 rounded-xl px-2 py-2 flex items-center gap-1.5 overflow-x-auto pointer-events-auto justify-start sm:justify-center shadow-[0_4px_0_rgba(38,21,9,0.85)]">
-      <button data-tool="hoe" data-slot="1" onclick="window.selectTool('hoe')" class="tool-btn pixel-btn pixel-btn-neutral px-2.5 py-1 text-[11px] flex items-center gap-1.5 shrink-0 tool-active">
-        <span class="text-lg leading-none">⛏️</span>
-        <div class="text-right leading-tight"><div class="font-black">مجرفة</div><div id="dur-hoe" class="text-[9px] font-black text-emerald-300">20/20</div></div>
-      </button>
-      <button data-tool="water" data-slot="2" onclick="window.selectTool('water')" class="tool-btn pixel-btn pixel-btn-neutral px-2.5 py-1 text-[11px] flex items-center gap-1.5 shrink-0">
-        <span class="text-lg leading-none">💧</span>
-        <div class="text-right leading-tight"><div class="font-black">مرش ماء</div><div id="dur-water" class="text-[9px] font-black text-emerald-300">25/25</div></div>
-      </button>
-      <button data-tool="pickaxe" data-slot="3" onclick="window.selectTool('pickaxe')" class="tool-btn pixel-btn pixel-btn-neutral px-2.5 py-1 text-[11px] flex items-center gap-1.5 shrink-0">
-        <span class="text-lg leading-none">🪓</span>
-        <div class="text-right leading-tight"><div class="font-black">معول</div><div id="dur-pickaxe" class="text-[9px] font-black text-emerald-300">18/18</div></div>
-      </button>
-      <button data-tool="rod" data-slot="4" onclick="window.selectTool('rod')" class="tool-btn pixel-btn pixel-btn-neutral px-2.5 py-1 text-[11px] flex items-center gap-1.5 shrink-0">
-        <span class="text-lg leading-none">🎣</span>
-        <div class="text-right leading-tight"><div class="font-black">سنارة</div><div id="dur-rod" class="text-[9px] font-black text-red-400">0/15</div></div>
-      </button>
-      <button data-tool="cart" data-slot="5" id="btn-cart-tool" onclick="window.toggleMoveMode()" class="tool-btn pixel-btn pixel-btn-neutral px-2.5 py-1 text-[11px] flex items-center gap-1.5 shrink-0" hidden>
-        <span class="text-lg leading-none">🛒</span>
-        <div class="text-right leading-tight"><div class="font-black">عربة النقل</div><div id="dur-cart" class="text-[9px] font-black text-emerald-300">0/40</div></div>
-      </button>
-      <button data-tool="harvest" data-slot="6" onclick="window.selectTool('harvest')" class="tool-btn pixel-btn pixel-btn-neutral px-2.5 py-1 text-[11px] flex items-center gap-1.5 shrink-0">
+      <button data-tool="harvest" data-slot="1" onclick="window.selectTool('harvest')" class="tool-btn pixel-btn pixel-btn-neutral px-2.5 py-1 text-[11px] flex items-center gap-1.5 shrink-0 tool-active">
         <span class="text-lg leading-none">🧺</span>
         <div class="text-right leading-tight"><div class="font-black">حصاد</div><div class="text-[9px] font-black text-cyan-300">∞</div></div>
       </button>
-      <div class="w-[1px] h-7 bg-amber-300/30 mx-0.5 shrink-0"></div>
-      <button data-tool="seed_active" onclick="window.selectTool('seed_active')" class="tool-btn pixel-btn pixel-btn-neutral px-2.5 py-1 text-[11px] flex items-center gap-1.5 shrink-0 relative">
+      <button data-tool="seed_active" data-slot="2" onclick="window.selectTool('seed_active')" class="tool-btn pixel-btn pixel-btn-neutral px-2.5 py-1 text-[11px] flex items-center gap-1.5 shrink-0 relative">
         <span id="toolbar-seed-emoji" class="text-lg leading-none">🌾</span>
         <div class="text-right leading-tight max-w-[82px]">
           <div id="toolbar-seed-name" class="font-black truncate">قمح #1</div>
           <div class="text-[9px] font-black text-amber-300">×<span id="toolbar-seed-count">0</span></div>
         </div>
-      </button>
-      <button onclick="window.switchZone('lobby')" class="pixel-btn pixel-btn-gold px-3 py-1.5 text-xs flex items-center gap-1 shrink-0">
-        <span class="text-lg leading-none">🏪</span><span class="font-black">اللوبي</span>
-      </button>
-      <button id="btn-move-mode" onclick="window.toggleMoveMode()" class="pixel-btn pixel-btn-blue px-3 py-1.5 text-xs flex items-center gap-1 shrink-0">
-        <span class="text-lg leading-none">✥</span><span class="font-black">نقل</span>
       </button>
     </div>
   </nav>
