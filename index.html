@@ -433,16 +433,13 @@
   <!-- ==================== 4. شريط الأدوات السفلي ==================== -->
   <nav id="game-toolbar" class="hidden fixed bottom-2 left-1/2 -translate-x-1/2 z-30 px-1 pointer-events-none w-[98vw] sm:w-fit max-w-[98vw]">
     <div class="bg-slate-950/90 backdrop-blur-md border-2 border-amber-700/80 rounded-xl px-2 py-2 flex items-center gap-1.5 overflow-x-auto pointer-events-auto justify-start sm:justify-center shadow-[0_4px_0_rgba(38,21,9,0.85)]">
-      <button data-tool="harvest" data-slot="1" onclick="window.selectTool('harvest')" class="tool-btn pixel-btn pixel-btn-neutral px-2.5 py-1 text-[11px] flex items-center gap-1.5 shrink-0 tool-active">
-        <span class="text-lg leading-none">🧺</span>
-        <div class="text-right leading-tight"><div class="font-black">حصاد</div><div class="text-[9px] font-black text-cyan-300">∞</div></div>
-      </button>
-      <button data-tool="seed_active" data-slot="2" onclick="window.selectTool('seed_active')" class="tool-btn pixel-btn pixel-btn-neutral px-2.5 py-1 text-[11px] flex items-center gap-1.5 shrink-0 relative">
-        <span id="toolbar-seed-emoji" class="text-lg leading-none">🌾</span>
-        <div class="text-right leading-tight max-w-[82px]">
-          <div id="toolbar-seed-name" class="font-black truncate">قمح #1</div>
-          <div class="text-[9px] font-black text-amber-300">×<span id="toolbar-seed-count">0</span></div>
-        </div>
+      <button data-tool="hoe" data-slot="1" onclick="window.selectTool('hoe')" class="tool-btn pixel-btn pixel-btn-neutral shrink-0"><span>⛏️</span><div><div>مجرفة</div><div id="dur-hoe">0/20</div></div></button>
+      <button data-tool="water" data-slot="2" onclick="window.selectTool('water')" class="tool-btn pixel-btn pixel-btn-neutral shrink-0"><span>💧</span><div><div>سقي</div><div id="dur-water">0/25</div></div></button>
+      <button data-tool="pickaxe" data-slot="3" onclick="window.selectTool('pickaxe')" class="tool-btn pixel-btn pixel-btn-neutral shrink-0"><span>🪓</span><div><div>معول</div><div id="dur-pickaxe">0/18</div></div></button>
+      <button data-tool="rod" data-slot="4" onclick="window.selectTool('rod')" class="tool-btn pixel-btn pixel-btn-neutral shrink-0"><span>🎣</span><div><div>سنارة</div><div id="dur-rod">0/15</div></div></button>
+      <button data-tool="harvest" data-slot="5" onclick="window.selectTool('harvest')" class="tool-btn pixel-btn pixel-btn-neutral shrink-0"><span>🧺</span><div><div>حصاد</div><div>∞</div></div></button>
+      <button data-tool="seed_active" data-slot="6" onclick="window.selectTool('seed_active')" class="tool-btn pixel-btn pixel-btn-neutral shrink-0 relative">
+        <span id="toolbar-seed-emoji">🌾</span><div><div id="toolbar-seed-name">قمح #1</div><div>×<span id="toolbar-seed-count">0</span></div></div>
       </button>
     </div>
   </nav>
@@ -2047,7 +2044,13 @@ function buyResourceNode(mineralId, cost, quantity = 1) {
       if ((state.level || 1) < reqLv) { showToast(`🔒 لا يمكنك استعمال هذه الأداة قبل المستوى ${reqLv}!`); return false; }
       if ((state.tools[toolId] || 0) <= 0) { pushNotif(`💥 أداتك (${toolId}) مكسورة! اذهب إلى فارس في اللوبي.`); playSound(150, 0.18, 'sawtooth'); return false; }
       state.tools[toolId] -= 1;
-      if (state.tools[toolId] === 0) { pushNotif(`💥 تحذير: انكسرت أداة (${toolId})!`); playSound(120, 0.25, 'sawtooth'); }
+      if (state.tools[toolId] === 0) {
+        pushNotif(`💥 تحذير: انكسرت أداة (${toolId})!`);
+        playSound(120, 0.25, 'sawtooth');
+        const brokenBtn = document.querySelector(`.tool-btn[data-tool="${toolId}"]`);
+        if (brokenBtn) brokenBtn.hidden = true;
+        if (selectedTool === toolId) selectTool('harvest');
+      }
       return true;
     }
 
@@ -3326,7 +3329,7 @@ function renderQuests() {
       document.getElementById('hud-gold').textContent = state.gold;
       document.getElementById('hud-pxl').textContent = state.pxl;
       document.getElementById('hud-usd').textContent = `${state.usd.toFixed(2)}$`;
-      ['hoe', 'water', 'pickaxe', 'rod', 'cart'].forEach(t => {
+      ['hoe', 'water', 'pickaxe', 'rod'].forEach(t => {
   const el = document.getElementById(`dur-${t}`);
   const btn = document.querySelector(`.tool-btn[data-tool="${t}"]`);
 
