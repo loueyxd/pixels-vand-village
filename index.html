@@ -1066,7 +1066,14 @@ let fishingUiTimer = null;
       epic: { ar: 'ملحمي', color: '#c084fc' },
       legendary: { ar: 'أسطوري', color: '#facc15' }
     };
-
+const FISH_POOL = [
+  { id: 'fish_1', name: 'سمكة صغيرة', emoji: '🐟', rarity: 'common', chance: 50 },
+  { id: 'fish_2', name: 'سردين', emoji: '🐠', rarity: 'common', chance: 35 },
+  { id: 'fish_3', name: 'سمكة ذهبية', emoji: '🐡', rarity: 'uncommon', chance: 20 },
+  { id: 'fish_4', name: 'سمكة زرقاء', emoji: '🐟', rarity: 'rare', chance: 10 },
+  { id: 'fish_5', name: 'سمكة ملكية', emoji: '🦈', rarity: 'epic', chance: 4 },
+  { id: 'fish_6', name: 'سمكة أسطورية', emoji: '🐬', rarity: 'legendary', chance: 1 }
+];
     function getMineralSvg(m, size = 34) {
       if (!m) return '';
       if (m.id === 'wood') {
